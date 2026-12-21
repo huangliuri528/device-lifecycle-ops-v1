@@ -286,7 +286,7 @@ setInterval(()=>{blinkOn=!blinkOn;draw()},600);
 
 /* 相机参数 */
 function cam(){ return mode==='building'
-  ? {s:0.56,zl:0.42,ox:W*0.5,oy:H*0.60,gap:120,roomH:14,plateH:10}
+  ? {s:0.88,zl:0.42,ox:W*0.5,oy:H*0.60,gap:180,roomH:12,plateH:10}
   : {s:0.80,zl:0.50,ox:W*0.47,oy:H*0.58,gap:0,roomH:34,plateH:8};
 }
 function proj(px,py,z,c){
@@ -383,13 +383,15 @@ function draw(){
           }
         });
       }
-      // 楼层标签
-      const lp=proj(600,700,zb+56,c);
-      label(lp[0],lp[1],f===0?'F1 影像·检验':f===1?'F2 中医·康复':'F3 病房·接种','#bfe4ff',13,700);
     }
-    // 点击提示箭头
-    const hp=proj(600,412,700,c);
-    label(hp[0],hp[1],'▾ 点击楼层进入装备视图 ▾','#ffd9a8',12,600);
+    // 楼层标签统一后置绘制，避免被上层楼板遮挡
+    for(let f=2;f>=0;f--){
+      const zb=(2-f)*c.gap;
+      const lp=proj(600,742,zb,c);
+      label(lp[0],lp[1],f===0?'F1 影像中心·医学检验':f===1?'F2 中医康复中心':'F3 病房·接种·疫苗检测','#bfe4ff',14,700);
+    }
+    // 顶部提示
+    label(W*0.5,34,'▾ 点击楼层 → 展开该层装备布局与3D设备 ▾','#ffd9a8',13,600);
   }else{
     const F=floors[curFloor];
     drawFloorPlate(c);
