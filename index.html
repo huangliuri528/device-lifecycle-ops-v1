@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M区社区卫生服务中心 · 医疗装备3D数字孪生</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:
+      radial-gradient(1200px 700px at 62% 30%, rgba(28,86,140,.35), transparent 60%),
+      radial-gradient(900px 600px at 20% 80%, rgba(20,70,110,.3), transparent 60%),
+      linear-gradient(160deg,#071726 0%,#0a2238 55%,#08192a 100%);
+    color:#dceaf5;
+  }
+  /* 顶部工具条 */
+  #topbar{
+    position:absolute;top:0;left:0;right:0;height:46px;z-index:30;
+    display:flex;align-items:center;gap:14px;padding:0 16px;
+    background:linear-gradient(180deg,rgba(9,30,48,.85),rgba(9,30,48,.35));
+    border-bottom:1px solid rgba(84,160,214,.25);
+    backdrop-filter:blur(4px);
+  }
+  #crumb{font-size:13px;color:#8fc3e8;letter-spacing:1px}
+  #crumb b{color:#eaf6ff;font-weight:600}
+  .floorTabs{display:flex;gap:8px;margin-left:12px}
+  .ftab{
+    padding:5px 14px;font-size:13px;cursor:pointer;color:#9fc9e8;
+    border:1px solid rgba(96,168,220,.35);border-radius:6px;
+    background:rgba(16,50,80,.45);transition:.2s;user-select:none;
+  }
+  .ftab:hover{background:rgba(30,90,140,.55);color:#fff}
+  .ftab.on{background:linear-gradient(120deg,#1c6fb0,#12507f);color:#fff;border-color:#4aa8e8;box-shadow:0 0 12px rgba(74,168,232,.45)}
+  #btnBack{
+    margin-left:auto;padding:5px 14px;font-size:13px;cursor:pointer;
+    color:#ffd9a8;border:1px solid rgba(255,180,90,.4);border-radius:6px;
+    background:rgba(120,70,10,.35);transition:.2s;display:none;
+  }
+  #btnBack:hover{background:rgba(180,110,20,.5);color:#fff}
+  /* 画布 */
+  #cv{position:absolute;inset:46px 0 64px 0;width:100%;height:calc(100% - 110px);cursor:pointer}
+  /* 悬浮提示 */
+  #tip{
+    position:absolute;z-index:40;pointer-events:none;display:none;
+    padding:7px 11px;font-size:12.5px;color:#eaf6ff;white-space:nowrap;
+    background:rgba(8,28,46,.92);border:1px solid rgba(94,178,236,.5);
+    border-radius:6px;box-shadow:0 4px 18px rgba(0,20,40,.6);
+  }
+  #tip .t2{color:#7fb8dd;font-size:11px;margin-top:2px}
+  /* 底部统计条 */
+  #stats{
+    position:absolute;left:0;right:0;bottom:0;height:64px;z-index:30;
+    display:flex;align-items:center;justify-content:center;gap:0;
+    background:linear-gradient(0deg,rgba(9,30,48,.9),rgba(9,30,48,.4));
+    border-top:1px solid rgba(84,160,214,.25);
+  }
+  .stat{display:flex;flex-direction:column;align-items:center;min-width:120px}
+  .stat b{font-size:21px;font-weight:700;font-family:Consolas monospace}
+  .stat span{font-size:12px;color:#8fb8d4;margin-top:2px;letter-spacing:1px}
+  .sep{width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(100,180,230,.4),transparent)}
+  .c-run{color:#4be08a}.c-idle{color:#5db4f0}.c-main{color:#ffc53d}.c-fault{color:#ff5f6b}
+  .c-total{color:#eaf6ff}
+  /* 右侧详情面板 */
+  #panel{
+    position:absolute;top:56px;right:12px;width:318px;max-height:calc(100% - 140px);z-index:35;
+    display:none;flex-direction:column;
+    background:linear-gradient(165deg,rgba(12,38,60,.96),rgba(8,26,42,.96));
+    border:1px solid rgba(94,178,236,.45);border-radius:10px;
+    box-shadow:0 10px 40px rgba(0,15,30,.65);overflow:hidden;
+  }
+  #panel .phead{
+    padding:12px 14px;border-bottom:1px solid rgba(94,178,236,.25);
+    background:linear-gradient(120deg,rgba(25,90,140,.5),rgba(15,55,90,.3));
+  }
+  #panel .phead h3{font-size:15.5px;color:#eaf6ff;font-weight:700}
+  #panel .phead .sub{font-size:11.5px;color:#7fb8dd;margin-top:3px}
+  #panel .pbody{padding:10px 12px;overflow-y:auto;flex:1}
+  #panel .pbody::-webkit-scrollbar{width:5px}
+  #panel .pbody::-webkit-scrollbar-thumb{background:rgba(100,180,230,.35);border-radius:3px}
+  .pclose{position:absolute;top:9px;right:11px;width:22px;height:22px;line-height:20px;text-align:center;
+    cursor:pointer;color:#8fb8d4;border:1px solid rgba(120,180,220,.4);border-radius:50%;font-size:13px}
+  .pclose:hover{color:#fff;background:rgba(200,80,80,.4)}
+  .meta{font-size:11.5px;color:#a9cbe2;line-height:1.7;margin-bottom:8px}
+  .meta i{font-style:normal;color:#6ba3c8}
+  .devlist{display:flex;flex-direction:column;gap:8px}
+  .dev{
+    padding:9px 10px;border:1px solid rgba(90,160,215,.25);border-radius:8px;
+    background:rgba(18,52,82,.5);cursor:pointer;transition:.2s;
+  }
+  .dev:hover{border-color:rgba(120,200,255,.7);background:rgba(26,72,110,.6)}
+  .dev.sel{border-color:#4be08a;box-shadow:0 0 10px rgba(75,224,138,.25)}
+  .dev .d1{display:flex;align-items:center;gap:7px;font-size:13px;color:#e8f4ff;font-weight:600}
+  .dev .d1 .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .dev .d1 .no{margin-left:auto;font-size:10.5px;color:#6ba3c8;font-weight:400;font-family:Consolas monospace}
+  .dev .d2{font-size:11px;color:#8fb8d4;margin-top:5px;line-height:1.65}
+  .st-run{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+  .st-idle{background:#4aa8e8;box-shadow:0 0 8px #4aa8e8}
+  .st-main{background:#ffb020;box-shadow:0 0 8px #ffb020}
+  .st-fault{background:#ff4d5e;box-shadow:0 0 9px #ff4d5e;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  /* 图例 */
+  #legend{
+    position:absolute;left:12px;top:56px;z-index:30;
+    padding:9px 12px;font-size:11.5px;color:#9fc9e8;line-height:1.9;
+    background:rgba(9,30,48,.7);border:1px solid rgba(84,160,214,.3);border-radius:8px;
+  }
+  #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 2px;vertical-align:middle}
+  #hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:29;
+    font-size:12px;color:rgba(160,210,240,.85);letter-spacing:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div id="crumb">医疗装备全生命周期运维 · <b>数字孪生视图</b></div>
+  <div class="floorTabs">
+    <div class="ftab" data-fl="0">F1 影像·检验</div>
+    <div class="ftab" data-fl="1">F2 中医康复</div>
+    <div class="ftab" data-fl="2">F3 病房·接种</div>
+  </div>
+  <div id="btnBack">⟲ 返回全楼</div>
+</div>
+<canvas id="cv"></canvas>
+<div id="tip"></div>
+<div id="legend">
+  <i class="st-run"></i>运行<i class="st-idle"></i>待机<i class="st-main"></i>维保<i class="st-fault"></i>故障<br>
+  <span style="opacity:.8">点击楼层面板 → 查看楼层装备布局</span>
+</div>
+<div id="hint"></div>
+<div id="panel"><div class="pclose" id="pclose">×</div><div class="phead" id="phead"></div><div class="pbody" id="pbody"></div></div>
+<div id="stats"></div>
+
+<script>
+/* ================= 数据：房间（源自《县级医院房间布局图》） ================= */
+const TYPES={
+  imaging:{t:'#7fd0ff',f:'诊断装备区'},device:{t:'#9db8d8',f:'设备机房'},lab:{t:'#5fe0cf',f:'检验装备区'},
+  waiting:{t:'#ffd98a',f:'候诊登记'},tcm:{t:'#a8e07a',f:'中医装备区'},rehab:{t:'#e0e07a',f:'康复装备区'},
+  treat:{t:'#ffab8a',f:'治疗装备区'},ward:{t:'#c9a0f0',f:'病房装备区'},vaccine:{t:'#ffc27a',f:'接种冷链区'},
+  test:{t:'#f79ac0',f:'检测装备区'},public:{t:'#b8c4cc',f:'辅助用房'}
+};
+const lifts=[{x:880,y:375,w:60,h:90,name:'电梯',type:'public'},{x:940,y:375,w:60,h:90,name:'楼梯',type:'public'}];
+const floors=[
+{ name:'F1 · 影像中心与医学检验科', rooms:[
+  {x:40,y:60,w:210,h:195,name:'MRI 磁体间',type:'imaging',protect:1},
+  {x:250,y:60,w:220,h:195,name:'CT 机房',type:'imaging',protect:1},
+  {x:470,y:60,w:200,h:195,name:'DR 机房',type:'imaging',protect:1},
+  {x:670,y:60,w:245,h:195,name:'超声检查室①',type:'imaging'},
+  {x:915,y:60,w:245,h:195,name:'超声检查室②',type:'imaging'},
+  {x:40,y:255,w:100,h:120,name:'MRI 设备间',type:'device'},
+  {x:140,y:255,w:100,h:120,name:'MRI 控制室',type:'imaging'},
+  {x:240,y:255,w:130,h:120,name:'CT 控制室',type:'imaging'},
+  {x:370,y:255,w:90,h:120,name:'患者准备①',type:'waiting'},
+  {x:460,y:255,w:110,h:120,name:'DR 控制室',type:'imaging'},
+  {x:570,y:255,w:150,h:120,name:'阅片 / 报告室',type:'imaging'},
+  {x:720,y:255,w:240,h:120,name:'超声候诊 / 更衣',type:'waiting'},
+  {x:960,y:255,w:200,h:120,name:'登记 / 分诊',type:'waiting'},
+  {x:240,y:465,w:180,w2:0,h:140,name:'标本接收/处理',type:'lab'},
+  {x:40,y:465,w:200,h:140,name:'采血室',type:'lab'},
+  {x:420,y:465,w:180,h:140,name:'生化室',type:'lab'},
+  {x:600,y:465,w:180,h:140,name:'免疫室',type:'lab'},
+  {x:780,y:465,w:160,h:140,name:'微生物室',type:'lab'},
+  {x:940,y:465,w:220,h:140,name:'PCR 实验室',type:'lab'},
+  {x:240,y:605,w:160,h:155,name:'血液室',type:'lab'},
+  {x:400,y:605,w:160,h:155,name:'体液室',type:'lab'},
+  {x:560,y:605,w:180,h:155,name:'试剂耗材库',type:'public'},
+  {x:740,y:605,w:140,h:155,name:'更衣缓冲',type:'public'},
+  {x:880,y:605,w:140,h:155,name:'洗消间',type:'public'},
+  {x:1020,y:605,w:140,h:155,name:'污物间',type:'public'},
+  lifts[0],lifts[1]
+]},
+{ name:'F2 · 治疗与中医康复中心', rooms:[
+  {x:40,y:60,w:200,h:160,name:'候诊区',type:'waiting'},
+  {x:240,y:60,w:160,h:160,name:'中医诊室①',type:'tcm'},
+  {x:400,y:60,w:160,h:160,name:'中医诊室②',type:'tcm'},
+  {x:560,y:60,w:180,h:160,name:'针灸室',type:'tcm'},
+  {x:740,y:60,w:180,h:160,name:'推拿室',type:'tcm'},
+  {x:920,y:60,w:240,h:160,name:'艾灸熏蒸室',type:'tcm'},
+  {x:40,y:220,w:200,h:155,name:'中药房',type:'tcm'},
+  {x:240,y:220,w:160,h:155,name:'煎药室',type:'tcm'},
+  {x:400,y:220,w:180,h:155,name:'拔罐刮痧室',type:'tcm'},
+  {x:580,y:220,w:180,h:155,name:'中医理疗室',type:'treat'},
+  {x:760,y:220,w:180,h:155,name:'治疗准备室',type:'treat'},
+  {x:940,y:220,w:220,h:155,name:'护士站',type:'public'},
+  {x:40,y:465,w:400,h:140,name:'康复训练大厅',type:'rehab'},
+  {x:440,y:465,w:200,h:140,name:'作业治疗室',type:'rehab'},
+  {x:640,y:465,w:180,h:140,name:'物理因子治疗室',type:'rehab'},
+  {x:820,y:465,w:180,h:140,name:'言语吞咽治疗室',type:'rehab'},
+  {x:1000,y:465,w:160,h:140,name:'康复评定室',type:'rehab'},
+  {x:40,y:605,w:200,h:155,name:'传统康复治疗室',type:'rehab'},
+  {x:240,y:605,w:200,h:155,name:'治疗师办公室',type:'public'},
+  {x:440,y:605,w:200,h:155,name:'患者更衣卫生间',type:'public'},
+  {x:640,y:605,w:180,h:155,name:'消毒/污物间',type:'public'},
+  {x:820,y:605,w:180,h:155,name:'值班室',type:'public'},
+  {x:1000,y:605,w:160,h:155,name:'库房',type:'public'},
+  lifts[0],lifts[1]
+]},
+{ name:'F3 · 病房 · 预防接种 · 疫苗检测', rooms:[
+  {x:40,y:60,w:190,h:150,name:'病房①',type:'ward'},
+  {x:230,y:60,w:190,h:150,name:'病房②',type:'ward'},
+  {x:420,y:60,w:190,h:150,name:'病房③',type:'ward'},
+  {x:40,y:210,w:190,h:165,name:'病房④',type:'ward'},
+  {x:230,y:210,w:190,h:165,name:'病房⑤',type:'ward'},
+  {x:420,y:210,w:190,h:165,name:'病房⑥',type:'ward'},
+  {x:610,y:60,w:180,h:150,name:'预检分诊',type:'vaccine'},
+  {x:790,y:60,w:170,h:150,name:'登记室',type:'vaccine'},
+  {x:960,y:60,w:200,h:150,name:'接种室①',type:'vaccine'},
+  {x:610,y:210,w:180,h:165,name:'接种室②',type:'vaccine'},
+  {x:790,y:210,w:370,h:165,name:'留观室',type:'vaccine'},
+  {x:40,y:465,w:200,h:140,name:'护士站',type:'public'},
+  {x:240,y:465,w:190,h:140,name:'治疗室',type:'treat'},
+  {x:430,y:465,w:180,h:140,name:'处置室',type:'treat'},
+  {x:610,y:465,w:180,h:140,name:'疫苗冷链库',type:'test'},
+  {x:790,y:465,w:180,h:140,name:'疫苗检测室',type:'test'},
+  {x:970,y:465,w:190,h:140,name:'血清学检测',type:'test'},
+  {x:40,y:605,w:190,h:155,name:'抢救室',type:'treat'},
+  {x:230,y:605,w:190,h:155,name:'病房⑦',type:'ward'},
+  {x:420,y:605,w:190,h:155,name:'病房⑧',type:'ward'},
+  {x:610,y:605,w:180,h:155,name:'污物间',type:'public'},
+  {x:790,y:605,w:180,h:155,name:'冷链设备间',type:'test'},
+  {x:970,y:605,w:190,h:155,name:'AEFI 处置室',type:'vaccine'},
+  lifts[0],lifts[1]
+]}];
+const CORR=[{x:40,y:375,w:840,h:90},{x:1000,y:375,w:160,h:90}];
+
+/* ================= 数据：设备台账（演示） ================= */
+const D=(room,n,no,st,buy,wty,cal,hrs)=>({room,n,no,st,buy,wty,cal,hrs});
+const devices=[
+  D('MRI 磁体间','超导磁共振 3.0T','MR-SC-301','run','2019-06','2027-06','2027-03','18,642'),
+  D('MRI 设备间','氦压缩机水冷机组','MR-AC-102','run','2019-06','2026-12','—','18,630'),
+  D('MRI 设备间','磁体稳压电源','MR-PS-105','idle','2019-06','2026-12','—','8,010'),
+  D('CT 机房','64排螺旋CT','CT-64-201','run','2020-09','2026-09','2026-12','15,204'),
+  D('CT 控制室','双筒高压注射器','CT-IN-214','idle','2020-09','2026-09','—','3,180'),
+  D('DR 机房','悬吊式DR','DR-DR-508','run','2021-03','2027-03','2027-02','9,876'),
+  D('超声检查室①','彩色多普勒超声','US-CD-811','run','2022-05','2027-05','2026-11','6,540'),
+  D('超声检查室②','便携式彩超','US-PT-822','main','2023-01','2026-07','2027-01','4,102'),
+  D('生化室','全自动生化分析仪','LAB-BC-451','run','2020-01','2027-01','2026-10','12,930'),
+  D('免疫室','化学发光免疫分析仪','LAB-CL-466','run','2021-08','2027-08','2027-04','8,455'),
+  D('血液室','五分类血细胞分析仪','LAB-HE-472','run','2019-11','2026-11','2026-09','13,602'),
+  D('PCR 实验室','荧光定量PCR仪 A','LAB-QP-501','run','2021-10','2027-10','2027-07','5,318'),
+  D('PCR 实验室','荧光定量PCR仪 B','LAB-QP-502','run','2021-10','2027-10','2027-08','5,121'),
+  D('标本接收/处理','低温高速离心机','LAB-CF-531','run','2020-06','2026-06','2026-08','7,742'),
+  D('微生物室','恒温培养箱','LAB-MB-548','run','2020-06','2026-06','2026-12','21,008'),
+
+  D('康复训练大厅','四肢联动康复训练器','RB-PT-701','run','2022-03','2027-03','—','3,420'),
+  D('康复训练大厅','医用康复跑台','RB-PT-702','run','2022-03','2027-03','—','2,980'),
+  D('康复训练大厅','功率自行车','RB-PT-703','idle','2022-03','2027-03','—','1,860'),
+  D('物理因子治疗室','中频脉冲治疗仪 ×3','RB-PH-721','run','2021-05','2026-05','—','4,905'),
+  D('物理因子治疗室','颈椎牵引装置','RB-PH-726','run','2021-05','2026-05','—','2,204'),
+  D('言语吞咽治疗室','吞咽言语治疗仪','RB-ST-741','run','2022-11','2027-11','—','1,356'),
+  D('针灸室','电针治疗仪','TCM-AC-801','idle','2020-12','2026-12','—','2,864'),
+  D('艾灸熏蒸室','中药熏蒸机','TCM-MX-806','run','2021-07','2026-07','—','3,017'),
+  D('煎药室','中药煎药包装机 ×2','TCM-JY-811','main','2020-04','2026-04','—','6,338'),
+
+  D('抢救室','除颤监护仪','EM-DF-901','run','2021-02','2027-02','2026-10','1,046'),
+  D('抢救室','有创呼吸机','EM-VT-903','idle','2021-02','2027-02','2026-10','682'),
+  D('病房③','便携式监护仪','WD-MN-957','run','2022-08','2027-08','—','5,233'),
+  D('病房⑥','输液泵','WD-IP-963','fault','2020-10','2026-10','—','8,974'),
+  D('病房⑦','注射泵','WD-SP-971','run','2022-08','2027-08','—','4,410'),
+  D('病房⑧','转运呼吸机','WD-VT-978','run','2023-03','2027-03','2026-09','920'),
+  D('疫苗冷链库','疫苗冷藏冰箱 ×4','VC-RF-981','run','2021-11','2027-11','—','43,800'),
+  D('疫苗冷链库','冷链温湿度监测终端','VC-TM-982','run','2021-11','2027-11','2026-06','43,800'),
+  D('冷链设备间','备用低温冰柜','VC-FZ-988','idle','2021-11','2027-11','—','18,240'),
+  D('疫苗检测室','恒温培养箱','VC-IN-991','run','2022-02','2027-02','2027-01','17,520'),
+  D('血清学检测','全自动酶标仪','LAB-EM-995','run','2020-08','2026-08','2026-12','6,860'),
+  D('AEFI 处置室','心电监护仪','VC-EC-998','run','2021-12','2026-12','2027-02','1,877')
+];
+const ST={run:['运行','st-run','c-run'],idle:['待机','st-idle','c-idle'],main:['维保中','st-main','c-main'],fault:['故障','st-fault','c-fault']};
+const devIn=room=>devices.filter(d=>d.room===room);
+
+/* ================= 等轴 3D 渲染 ================= */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR=window.devicePixelRatio||1;
+  W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*DPR;cv.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',()=>{resize();draw();});resize();
+
+let mode='building';           // building | floor
+let curFloor=0, selRoom=null, selDev=null, hoverBox=null;
+let tAnim=0, blinkOn=true;
+setInterval(()=>{blinkOn=!blinkOn;draw()},600);
+
+/* 相机参数 */
+function cam(){ return mode==='building'
+  ? {s:0.56,zl:0.42,ox:W*0.5,oy:H*0.60,gap:120,roomH:14,plateH:10}
+  : {s:0.80,zl:0.50,ox:W*0.47,oy:H*0.58,gap:0,roomH:34,plateH:8};
+}
+function proj(px,py,z,c){
+  return [ c.ox+(px-py)*c.s*0.5, c.oy+(px+py)*c.s*0.25 - z*c.zl ];
+}
+function poly(pts,fill,stroke,alpha=1,lw=1){
+  ctx.globalAlpha=alpha;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}
+  ctx.globalAlpha=1;
+}
+function shade(hex,f){
+  const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);
+  return `rgb(${r},${g},${b})`;
+}
+function label(x,y,txt,color,size=11,weight=600){
+  ctx.font=`${weight} ${size}px "Microsoft YaHei"`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(txt).width;
+  ctx.fillStyle='rgba(6,20,34,.62)';
+  ctx.beginPath();ctx.roundRect(x-w/2-4,y-size/2-4,w+8,size+8,3);ctx.fill();
+  ctx.fillStyle=color;ctx.fillText(txt,x,y);
+}
+/* 可点击对象集合 */
+let hitboxes=[];
+
+function drawBox(r,z0,h,c,color,opt={}){
+  const {x,y,w,h:rh}=r;
+  const top=[[x,y,z0+h],[x+w,y,z0+h],[x+w,y+rh,z0+h],[x,y+rh,z0+h]].map(p=>proj(p[0],p[1],p[2],c));
+  const south=[[x,y+rh,z0],[x+w,y+rh,z0],[x+w,y+rh,z0+h],[x,y+rh,z0+h]].map(p=>proj(p[0],p[1],p[2],c));
+  const east=[[x+w,y,z0],[x+w,y+rh,z0],[x+w,y+rh,z0+h],[x+w,y,z0+h]].map(p=>proj(p[0],p[1],p[2],c));
+  const a=opt.alpha??1, sel=opt.sel, hov=opt.hov;
+  poly(south,shade(color,0.42),shade(color,0.85),a,1);
+  poly(east,shade(color,0.62),shade(color,0.9),a,1);
+  poly(top,shade(sel?color:hov?color:color,sel?1.0:hov?0.95:0.8),sel?'#ffffff':(hov?'#dff2ff':shade(color,1.3)),a,sel?2:1);
+  if(r.protect){ // 放射防护墙：红色描边
+    ctx.globalAlpha=a;ctx.strokeStyle='rgba(255,90,90,.75)';ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.beginPath();
+    top.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  if(opt.hit){
+    hitboxes.push({poly:top,polyAll:[top,south,east],data:opt.hit,d:opt.kind||'room',z0:z0+h});
+  }
+  return top;
+}
+
+function drawDevice(d,c,roomBoxTop){
+  const list=devIn; // noop
+}
+
+function drawFloorPlate(c){
+  // 楼板底（先画，避免盖住走廊）
+  const slab=[[40,60],[1164,60],[1164,764],[40,764]].map((p,i)=>proj(p[0],p[1],0,c));
+  poly(slab,'#142c42','#3a6a92',.55,1.2);
+  // 走廊
+  CORR.forEach(co=>{
+    const pts=[[co.x,co.y,2],[co.x+co.w,co.y,2],[co.x+co.w,co.y+co.h,2],[co.x,co.y+co.h,2]].map(p=>proj(p[0],p[1],p[2],c));
+    poly(pts,'#2e4d68','#5a86a8',.9,1);
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  hitboxes=[];const c=cam();
+  // 地面网格
+  ctx.save();
+  ctx.strokeStyle='rgba(70,130,180,.10)';ctx.lineWidth=1;
+  for(let gx=0;gx<=W;gx+=46){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke()}
+  for(let gy=0;gy<=H;gy+=46){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
+  ctx.restore();
+
+  if(mode==='building'){
+    // 由低到高画三层
+    for(let f=2;f>=0;f--){
+      const zb=(2-f)*c.gap; // 顶楼高
+      const F=floors[f];
+      // 楼板
+      const slab=[[36,56,zb],[1164,56,zb],[1164,764,zb],[36,764,zb]].map(p=>proj(p[0],p[1],p[2],c));
+      poly(slab,'#16324e',f===curFloor?'#63b8ff':'#3c6a94',.75,f===curFloor?2:1);
+      // 房间（低）
+      const rs=[...F.rooms].sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+      rs.forEach(r=>{
+        const col=TYPES[r.type]?({imaging:'#3d8fd4',device:'#5b7ea6',lab:'#2fb3a3',waiting:'#c9a24a',tcm:'#7cae4c',rehab:'#b3bd4c',treat:'#d4825e',ward:'#9b74c9',vaccine:'#d49c4c',test:'#d074a0',public:'#7c8f9e'})[r.type]:'#666';
+        drawBox({x:r.x*0.94+30,y:r.y*0.94+26,w:r.w*0.94,h:r.h*0.94},zb,10,c,col,{alpha:.9,hit:{fl:f},hov:hoverBox&&hoverBox.data&&hoverBox.data.fl===f});
+      });
+      if(f===2){ // 顶层设备点缀
+        floors[2].rooms.forEach(r=>{
+          if(devIn(r.name).length){
+            const cx2=r.x+r.w/2,cy2=r.y+r.h/2;
+            const p=proj(cx2*0.94+30+(r.w*0.94)/2*0,cy2*0.94+26,zb+10,c);
+            ctx.fillStyle='rgba(120,220,255,.9)';ctx.beginPath();ctx.arc(p[0],p[1]-2,2.4,0,7);ctx.fill();
+          }
+        });
+      }
+      // 楼层标签
+      const lp=proj(600,700,zb+56,c);
+      label(lp[0],lp[1],f===0?'F1 影像·检验':f===1?'F2 中医·康复':'F3 病房·接种','#bfe4ff',13,700);
+    }
+    // 点击提示箭头
+    const hp=proj(600,412,700,c);
+    label(hp[0],hp[1],'▾ 点击楼层进入装备视图 ▾','#ffd9a8',12,600);
+  }else{
+    const F=floors[curFloor];
+    drawFloorPlate(c);
+    // 房间排序绘制
+    const rs=[...F.rooms].sort((a,b)=>(a.x+a.y+b.w)-(a.x+a.h));
+    rs.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+    rs.forEach(r=>{
+      const colMap={imaging:'#3d8fd4',device:'#5b7ea6',lab:'#2fb3a3',waiting:'#c9a24a',tcm:'#7cae4c',rehab:'#b3bd4c',treat:'#d4825e',ward:'#9b74c9',vaccine:'#d49c4c',test:'#d074a0',public:'#7c8f9e'};
+      const col=colMap[r.type]||'#666';
+      const isSel=selRoom&&selRoom.name===r.name;
+      const isHov=hoverBox&&hoverBox.d==='room'&&hoverBox.data.name===r.name;
+      const top=drawBox(r,2,c.roomH,c,col,{sel:isSel,hov:isHov,hit:r});
+      // 房名
+      const tc=proj(r.x+r.w/2,r.y+r.h/2,2+c.roomH,c);
+      const nm=r.w<150?'':r.name;
+      if(nm)label(tc[0],tc[1],nm,TYPES[r.type]?shade(TYPES[r.type].t.startsWith('#')?col:'#fff',1.4):'#fff',r.w>240?11.5:10,600);
+      // 功能色点
+      if(r.w>=150){const dot=proj(r.x+12,r.y+12,2+c.roomH,c);ctx.fillStyle=colMap[r.type];ctx.beginPath();ctx.arc(dot[0],dot[1],2.2,0,7);ctx.fill();}
+      // 设备
+      const ds=devIn(r.name);
+      ds.forEach((d,i)=>{
+        const n=ds.length;
+        const ddx=r.w/2+((i-(n-1)/2)*36-9), ddy=r.h/2-9;
+        const bx={x:r.x+r.w/2+((i-(n-1)/2)*36)-12,y:r.y+r.h/2-12,w:24,h:24};
+        const dtop=drawBox(bx,2+c.roomH,20,c,{run:'#2ecc71',idle:'#4aa8e8',main:'#ffb020',fault:'#ff4d5e'}[d.st],{alpha:.95,hit:d,kind:'dev',sel:selDev&&selDev.no===d.no});
+        // 状态灯
+        const lp2=proj(bx.x+12,bx.y+12,2+c.roomH+26,c);
+        if(!(d.st==='fault'&&!blinkOn)){
+          ctx.fillStyle={run:'#2ecc71',idle:'#4aa8e8',main:'#ffb020',fault:'#ff4d5e'}[d.st];
+          ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;
+          ctx.beginPath();ctx.arc(lp2[0],lp2[1],3.4,0,7);ctx.fill();
+          ctx.shadowBlur=0;
+        }
+      });
+    });
+    // 楼层标题
+    label(W*0.5,26,floors[curFloor].name+' ｜ 点击房间查看装备台账','#bfe4ff',13,700);
+  }
+}
+
+/* 命中测试 */
+function inPoly(pt,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function hitTest(pt){
+  // 从前往后（绘制晚的优先）
+  for(let i=hitboxes.length-1;i>=0;i--){
+    const hb=hitboxes[i];
+    for(const p of hb.polyAll){ if(inPoly(pt,p))return hb; }
+  }
+  return null;
+}
+/* 交互 */
+const tip=document.getElementById('tip');
+cv.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();
+  const pt=[e.clientX-r.left,e.clientY-r.top];
+  hoverBox=hitTest(pt);
+  if(hoverBox){
+    cv.style.cursor='pointer';
+    let html='';
+    if(mode==='building'){
+      const f=hoverBox.data.fl;
+      const cnt=floors[f].rooms.reduce((s,x)=>s+devIn(x.name).length,0);
+      html=`<div>${['F1 · 影像中心与医学检验科','F2 · 治疗与中医康复中心','F3 · 病房·预防接种·疫苗检测'][f]}</div><div class="t2">装备 ${cnt} 台 · 点击进入</div>`;
+    }else if(hoverBox.d==='dev'){
+      const d=hoverBox.data;
+      html=`<div>${d.n} <span style="color:${ST[d.st][2]}">${ST[d.st][0]}</span></div><div class="t2">${d.no} · 运行 ${d.hrs}h</div>`;
+    }else{
+      const ds=devIn(hoverBox.data.name);
+      const tInfo=TYPES[hoverBox.data.type]||TYPES.public;
+      html=`<div>${hoverBox.data.name}</div><div class="t2">${tInfo.f} · 装备 ${ds.length} 台</div>`;
+    }
+    tip.innerHTML=html;tip.style.display='block';
+    tip.style.left=Math.min(e.clientX-r.left+14,W-220)+'px';
+    tip.style.top=(e.clientY-r.top+10)+'px';
+  }else{cv.style.cursor='default';tip.style.display='none';}
+  draw();
+});
+cv.addEventListener('mouseleave',()=>{hoverBox=null;tip.style.display='none';draw();});
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect();
+  const pt=[e.clientX-r.left,e.clientY-r.top];
+  const hb=hitTest(pt);
+  if(!hb){selRoom=null;selDev=null;hidePanel();draw();return;}
+  if(mode==='building'){
+    curFloor=hb.data.fl;setFloorView();return;
+  }
+  if(hb.d==='dev'){selDev=hb.data;selRoom=floors[curFloor].rooms.find(rm=>rm.name===hb.data.room);showDev(hb.data);draw();return;}
+  selRoom=hb.data;selDev=null;showRoom(hb.data);draw();
+});
+function floorByHint(f){curFloor=f;setFloorView();}
+
+/* 楼层面板 */
+function setFloorView(){
+  mode='floor';
+  document.getElementById('btnBack').style.display='block';
+  document.querySelectorAll('.ftab').forEach((t,i)=>t.classList.toggle('on',i===curFloor));
+  document.getElementById('crumb').innerHTML=`医疗装备全生命周期运维 · <b>${floors[curFloor].name}</b>`;
+  document.getElementById('hint').textContent='提示：点击房间查看装备台账与全生命周期信息 · 右上「返回全楼」查看三层建筑';
+  hidePanel();resize();draw();
+}
+function setBuildingView(){
+  mode='building';selRoom=null;selDev=null;
+  document.getElementById('btnBack').style.display='none';
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('crumb').innerHTML='医疗装备全生命周期运维 · <b>数字孪生视图</b>';
+  document.getElementById('hint').textContent='';
+  hidePanel();resize();draw();
+}
+document.querySelectorAll('.ftab').forEach(t=>t.addEventListener('click',()=>floorByHint(+t.dataset.fl)));
+document.getElementById('btnBack').addEventListener('click',setBuildingView);
+
+/* 详情面板 */
+const panel=document.getElementById('panel');
+function hidePanel(){panel.style.display='none';}
+document.getElementById('pclose').addEventListener('click',()=>{selRoom=null;selDev=null;hidePanel();draw();});
+function showRoom(room){
+  const ds=devIn(room.name);
+  const t=TYPES[room.type]||TYPES.public;
+  document.getElementById('phead').innerHTML=`<h3>${room.name}</h3><div class="sub">${t.f}${room.protect?' · 放射防护机房':''} · 装备 ${ds.length} 台</div>`;
+  let body=`<div class="meta"><i>房间功能：</i>${t.f}${room.protect?'（设铅玻璃观察窗与铅防护门）':''}<br><i>生命周期策略：</i>巡检每 30 天 / 计量检定按周期 / 维保到期前 60 天预警</div>`;
+  if(ds.length===0)body+=`<div class="meta" style="opacity:.7">该房间暂无重点监管装备</div>`;
+  else body+=`<div class="devlist">`+ds.map(d=>devCard(d)).join('')+`</div>`;
+  document.getElementById('pbody').innerHTML=body;
+  document.getElementById('pbody').scrollTop=0;
+  panel.style.display='flex';
+  bindDevCards();
+}
+function devCard(d){
+  const s=ST[d.st];
+  return `<div class="dev ${selDev&&selDev.no===d.no?'sel':''}" data-no="${d.no}">
+    <div class="d1"><span class="dot ${s[1]}"></span>${d.n}<span class="no">${d.no}</span></div>
+    <div class="d2">状态：<b style="color:${s[2]}">${s[0]}</b> ｜ 运行 <b>${d.hrs}h</b><br>
+    购置：<b style="color:#cde">${d.buy}</b> ｜ 保修至 <b style="color:#cde">${d.wty}</b><br>
+    计量检定：<b style="color:#cde">${d.cal}</b> ｜ 上次巡检 <b style="color:#cde">2026-12-05</b></div>
+  </div>`;
+}
+function bindDevCards(){
+  document.querySelectorAll('#panel .dev').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const d=devices.find(x=>x.no===el.dataset.no);
+      selDev=d;showDev(d);draw();
+      document.querySelectorAll('#panel .dev').forEach(x=>x.classList.toggle('sel',x.dataset.no===d.no));
+    });
+  });
+}
+function showDev(d){
+  const room=floors[curFloor].rooms.find(rm=>rm.name===d.room)||{name:d.room,type:'device'};
+  const s=ST[d.st];
+  document.getElementById('phead').innerHTML=`<h3>${d.n}</h3><div class="sub">编号 ${d.no} · 位于「${d.room}」</div>`;
+  const life=[
+    ['当前状态',s[0],s[2]],['累计运行',d.hrs+' 小时','#cde5f5'],
+    ['购置时间',d.buy,'#cde5f5'],['保修到期',d.wty,'#cde5f5'],
+    ['计量/检定',d.cal,'#cde5f5'],['上次巡检','2026-12-05','#cde5f5'],
+    ['下次维保',(d.st==='main'?'维保中（预计 2026-12-28 完成）':'2027-01-08'),d.st==='main'?'#ffc53d':'#cde5f5'],
+    ['生命周期阶段',(parseInt(d.buy)<2021?'稳定运行期':'效能优化期'),'#9fd8ff']
+  ];
+  document.getElementById('pbody').innerHTML=`
+    <div class="meta"><i>所属房间：</i>${d.room}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      ${life.map(r=>`<tr>
+        <td style="padding:7px 6px;color:#7fa9c8;border-bottom:1px solid rgba(90,160,215,.15);white-space:nowrap">${r[0]}</td>
+        <td style="padding:7px 6px;color:${r[2]};font-weight:600;border-bottom:1px solid rgba(90,160,215,.15);text-align:right">${r[1]}</td></tr>`).join('')}
+    </table>
+    <div style="margin-top:10px;font-size:11px;color:#6295b8;line-height:1.7">
+      全生命周期节点：购置验收 → 安装调试 → 培训上岗 → 计量检定 → 日常巡检 → 维保校准 → 效益评估 → 报废更新
+    </div>`;
+  panel.style.display='flex';
+}
+
+/* 底部统计 */
+function renderStats(){
+  const total=devices.length;
+  const cnt=k=>devices.filter(d=>d.st===k).length;
+  const rooms=floors.reduce((s,f)=>s+f.rooms.length,0);
+  const html=`
+    <div class="stat"><b class="c-total">${total}</b><span>在册装备</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-run">${cnt('run')}</b><span>正常运行</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-idle">${cnt('idle')}</b><span>待机备机</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-main">${cnt('main')}</b><span>维保中</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-fault">${cnt('fault')}</b><span>故障</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-total">${rooms}</b><span>管理房间</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-run">96.8%</b><span>本月巡检完成率</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-run">42</b><span>维保工单(闭环)</span></div>`;
+  document.getElementById('stats').innerHTML=html;
+}
+renderStats();
+setBuildingView();
+</script>
+</body>
+</html>
