@@ -99,6 +99,13 @@
   .st-idle{background:#4aa8e8;box-shadow:0 0 8px #4aa8e8}
   .st-main{background:#ffb020;box-shadow:0 0 8px #ffb020}
   .st-fault{background:#ff4d5e;box-shadow:0 0 9px #ff4d5e;animation:blink 1s infinite}
+  .st-off{background:#8899aa;box-shadow:0 0 8px rgba(136,153,170,.7)}
+  .c-off{color:#9fb3c8}
+  #databadge{
+    position:absolute;right:12px;top:56px;z-index:30;
+    padding:7px 12px;font-size:11.5px;color:#ffd9a8;letter-spacing:.5px;
+    background:rgba(120,70,10,.35);border:1px solid rgba(255,180,90,.4);border-radius:8px;
+  }
   @keyframes blink{50%{opacity:.35}}
   /* 图例 */
   #legend{
@@ -124,9 +131,10 @@
 <canvas id="cv"></canvas>
 <div id="tip"></div>
 <div id="legend">
-  <i class="st-run"></i>运行<i class="st-idle"></i>待机<i class="st-main"></i>维保<i class="st-fault"></i>故障<br>
-  <span style="opacity:.8">点击楼层面板 → 查看楼层装备布局</span>
+  <i class="st-run"></i>在线<i class="st-off"></i>离线<i class="st-fault"></i>报警<br>
+  <span style="opacity:.8">点击楼层面板 → 查看房间布局（设备数据待接入）</span>
 </div>
+<div id="databadge">数据通道待接入 · 后续对接医院系统</div>
 <div id="hint"></div>
 <div id="panel"><div class="pclose" id="pclose">×</div><div class="phead" id="phead"></div><div class="pbody" id="pbody"></div></div>
 <div id="stats"></div>
@@ -223,50 +231,27 @@ const floors=[
 ]}];
 const CORR=[{x:40,y:375,w:840,h:90},{x:1000,y:375,w:160,h:90}];
 
-/* ================= 数据：设备台账（演示） ================= */
-const D=(room,n,no,st,buy,wty,cal,hrs)=>({room,n,no,st,buy,wty,cal,hrs});
-const devices=[
-  D('MRI 磁体间','超导磁共振 3.0T','MR-SC-301','run','2019-06','2027-06','2027-03','18,642'),
-  D('MRI 设备间','氦压缩机水冷机组','MR-AC-102','run','2019-06','2026-12','—','18,630'),
-  D('MRI 设备间','磁体稳压电源','MR-PS-105','idle','2019-06','2026-12','—','8,010'),
-  D('CT 机房','64排螺旋CT','CT-64-201','run','2020-09','2026-09','2026-12','15,204'),
-  D('CT 控制室','双筒高压注射器','CT-IN-214','idle','2020-09','2026-09','—','3,180'),
-  D('DR 机房','悬吊式DR','DR-DR-508','run','2021-03','2027-03','2027-02','9,876'),
-  D('超声检查室①','彩色多普勒超声','US-CD-811','run','2022-05','2027-05','2026-11','6,540'),
-  D('超声检查室②','便携式彩超','US-PT-822','main','2023-01','2026-07','2027-01','4,102'),
-  D('生化室','全自动生化分析仪','LAB-BC-451','run','2020-01','2027-01','2026-10','12,930'),
-  D('免疫室','化学发光免疫分析仪','LAB-CL-466','run','2021-08','2027-08','2027-04','8,455'),
-  D('血液室','五分类血细胞分析仪','LAB-HE-472','run','2019-11','2026-11','2026-09','13,602'),
-  D('PCR 实验室','荧光定量PCR仪 A','LAB-QP-501','run','2021-10','2027-10','2027-07','5,318'),
-  D('PCR 实验室','荧光定量PCR仪 B','LAB-QP-502','run','2021-10','2027-10','2027-08','5,121'),
-  D('标本接收/处理','低温高速离心机','LAB-CF-531','run','2020-06','2026-06','2026-08','7,742'),
-  D('微生物室','恒温培养箱','LAB-MB-548','run','2020-06','2026-06','2026-12','21,008'),
-
-  D('康复训练大厅','四肢联动康复训练器','RB-PT-701','run','2022-03','2027-03','—','3,420'),
-  D('康复训练大厅','医用康复跑台','RB-PT-702','run','2022-03','2027-03','—','2,980'),
-  D('康复训练大厅','功率自行车','RB-PT-703','idle','2022-03','2027-03','—','1,860'),
-  D('物理因子治疗室','中频脉冲治疗仪 ×3','RB-PH-721','run','2021-05','2026-05','—','4,905'),
-  D('物理因子治疗室','颈椎牵引装置','RB-PH-726','run','2021-05','2026-05','—','2,204'),
-  D('言语吞咽治疗室','吞咽言语治疗仪','RB-ST-741','run','2022-11','2027-11','—','1,356'),
-  D('针灸室','电针治疗仪','TCM-AC-801','idle','2020-12','2026-12','—','2,864'),
-  D('艾灸熏蒸室','中药熏蒸机','TCM-MX-806','run','2021-07','2026-07','—','3,017'),
-  D('煎药室','中药煎药包装机 ×2','TCM-JY-811','main','2020-04','2026-04','—','6,338'),
-
-  D('抢救室','除颤监护仪','EM-DF-901','run','2021-02','2027-02','2026-10','1,046'),
-  D('抢救室','有创呼吸机','EM-VT-903','idle','2021-02','2027-02','2026-10','682'),
-  D('病房③','便携式监护仪','WD-MN-957','run','2022-08','2027-08','—','5,233'),
-  D('病房⑥','输液泵','WD-IP-963','fault','2020-10','2026-10','—','8,974'),
-  D('病房⑦','注射泵','WD-SP-971','run','2022-08','2027-08','—','4,410'),
-  D('病房⑧','转运呼吸机','WD-VT-978','run','2023-03','2027-03','2026-09','920'),
-  D('疫苗冷链库','疫苗冷藏冰箱 ×4','VC-RF-981','run','2021-11','2027-11','—','43,800'),
-  D('疫苗冷链库','冷链温湿度监测终端','VC-TM-982','run','2021-11','2027-11','2026-06','43,800'),
-  D('冷链设备间','备用低温冰柜','VC-FZ-988','idle','2021-11','2027-11','—','18,240'),
-  D('疫苗检测室','恒温培养箱','VC-IN-991','run','2022-02','2027-02','2027-01','17,520'),
-  D('血清学检测','全自动酶标仪','LAB-EM-995','run','2020-08','2026-08','2026-12','6,860'),
-  D('AEFI 处置室','心电监护仪','VC-EC-998','run','2021-12','2026-12','2027-02','1,877')
-];
-const ST={run:['运行','st-run','c-run'],idle:['待机','st-idle','c-idle'],main:['维保中','st-main','c-main'],fault:['故障','st-fault','c-fault']};
+/* ================= 数据层（当前留空，后续对接医院系统） =================
+   接入说明：调用 window.applyTwinData({ devices:[...], vars:[...] })
+   devices 元素：{room:'CT 机房', n:'CT设备扫描间', no:'设备编号', st:'run|off|alarm',
+                  join:'接入时间', gw:'网关', tpl:'设备模板', org:'所属组织'}
+   vars 元素：{dev:'设备编号', name:'变量名', v:当前值, time:'上报时间'}
+==================================================================== */
+const D=(room,n,no,st,join,gw,tpl,org)=>({room,n,no,st,join,gw,tpl,org});
+let devices=[];      // 设备列表：待接入
+let varsCT=[];       // 变量列表：待接入
+let SNAP_TIME='';    // 数据快照时间：待接入
+const ST={run:['在线','st-run','c-run'],off:['离线','st-off','c-off'],alarm:['报警','st-fault','c-fault']};
 const devIn=room=>devices.filter(d=>d.room===room);
+/* 数据接入入口（后续医院对接用） */
+window.applyTwinData=function(payload){
+  if(payload && Array.isArray(payload.devices)) devices=payload.devices;
+  if(payload && Array.isArray(payload.vars)) varsCT=payload.vars;
+  SNAP_TIME=(payload && payload.time) || new Date().toLocaleString('zh-CN');
+  renderStats(); draw();
+  const b=document.getElementById('databadge');
+  if(b){ b.textContent = devices.length ? ('数据已接入 · 更新于 '+SNAP_TIME) : '数据通道待接入 · 后续对接医院系统'; }
+};
 
 /* ================= 等轴 3D 渲染 ================= */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -416,11 +401,11 @@ function draw(){
         const n=ds.length;
         const ddx=r.w/2+((i-(n-1)/2)*36-9), ddy=r.h/2-9;
         const bx={x:r.x+r.w/2+((i-(n-1)/2)*36)-12,y:r.y+r.h/2-12,w:24,h:24};
-        const dtop=drawBox(bx,2+c.roomH,20,c,{run:'#2ecc71',idle:'#4aa8e8',main:'#ffb020',fault:'#ff4d5e'}[d.st],{alpha:.95,hit:d,kind:'dev',sel:selDev&&selDev.no===d.no});
+        const dtop=drawBox(bx,2+c.roomH,20,c,{run:'#2ecc71',off:'#8899aa',alarm:'#ff4d5e'}[d.st]||'#2ecc71',{alpha:.95,hit:d,kind:'dev',sel:selDev&&selDev.no===d.no});
         // 状态灯
         const lp2=proj(bx.x+12,bx.y+12,2+c.roomH+26,c);
-        if(!(d.st==='fault'&&!blinkOn)){
-          ctx.fillStyle={run:'#2ecc71',idle:'#4aa8e8',main:'#ffb020',fault:'#ff4d5e'}[d.st];
+        if(!(d.st==='alarm'&&!blinkOn)){
+          ctx.fillStyle={run:'#2ecc71',off:'#8899aa',alarm:'#ff4d5e'}[d.st]||'#2ecc71';
           ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;
           ctx.beginPath();ctx.arc(lp2[0],lp2[1],3.4,0,7);ctx.fill();
           ctx.shadowBlur=0;
@@ -428,7 +413,7 @@ function draw(){
       });
     });
     // 楼层标题
-    label(W*0.5,26,floors[curFloor].name+' ｜ 点击房间查看装备台账','#bfe4ff',13,700);
+    label(W*0.5,26,floors[curFloor].name+' ｜ 点击房间查看布局与设备接入情况','#bfe4ff',13,700);
   }
 }
 
@@ -461,14 +446,14 @@ cv.addEventListener('mousemove',e=>{
     if(mode==='building'){
       const f=hoverBox.data.fl;
       const cnt=floors[f].rooms.reduce((s,x)=>s+devIn(x.name).length,0);
-      html=`<div>${['F1 · 影像中心与医学检验科','F2 · 治疗与中医康复中心','F3 · 病房·预防接种·疫苗检测'][f]}</div><div class="t2">装备 ${cnt} 台 · 点击进入</div>`;
+      html=`<div>${['F1 · 影像中心与医学检验科','F2 · 治疗与中医康复中心','F3 · 病房·预防接种·疫苗检测'][f]}</div><div class="t2">接入装备 ${cnt} 台 · 点击进入</div>`;
     }else if(hoverBox.d==='dev'){
       const d=hoverBox.data;
-      html=`<div>${d.n} <span style="color:${ST[d.st][2]}">${ST[d.st][0]}</span></div><div class="t2">${d.no} · 运行 ${d.hrs}h</div>`;
+      html=`<div>${d.n} <span style="color:${ST[d.st][2]}">${ST[d.st][0]}</span></div><div class="t2">${d.no}</div>`;
     }else{
       const ds=devIn(hoverBox.data.name);
       const tInfo=TYPES[hoverBox.data.type]||TYPES.public;
-      html=`<div>${hoverBox.data.name}</div><div class="t2">${tInfo.f} · 装备 ${ds.length} 台</div>`;
+      html=`<div>${hoverBox.data.name}</div><div class="t2">${tInfo.f} · 接入装备 ${ds.length} 台</div>`;
     }
     tip.innerHTML=html;tip.style.display='block';
     tip.style.left=Math.min(e.clientX-r.left+14,W-220)+'px';
@@ -496,7 +481,7 @@ function setFloorView(){
   document.getElementById('btnBack').style.display='block';
   document.querySelectorAll('.ftab').forEach((t,i)=>t.classList.toggle('on',i===curFloor));
   document.getElementById('crumb').innerHTML=`医疗装备全生命周期运维 · <b>${floors[curFloor].name}</b>`;
-  document.getElementById('hint').textContent='提示：点击房间查看装备台账与全生命周期信息 · 右上「返回全楼」查看三层建筑';
+  document.getElementById('hint').textContent='提示：点击房间查看布局与设备接入情况（设备数据待对接医院系统）· 右上「返回全楼」查看三层建筑';
   hidePanel();resize();draw();
 }
 function setBuildingView(){
@@ -517,9 +502,9 @@ document.getElementById('pclose').addEventListener('click',()=>{selRoom=null;sel
 function showRoom(room){
   const ds=devIn(room.name);
   const t=TYPES[room.type]||TYPES.public;
-  document.getElementById('phead').innerHTML=`<h3>${room.name}</h3><div class="sub">${t.f}${room.protect?' · 放射防护机房':''} · 装备 ${ds.length} 台</div>`;
-  let body=`<div class="meta"><i>房间功能：</i>${t.f}${room.protect?'（设铅玻璃观察窗与铅防护门）':''}<br><i>生命周期策略：</i>巡检每 30 天 / 计量检定按周期 / 维保到期前 60 天预警</div>`;
-  if(ds.length===0)body+=`<div class="meta" style="opacity:.7">该房间暂无重点监管装备</div>`;
+  document.getElementById('phead').innerHTML=`<h3>${room.name}</h3><div class="sub">${t.f}${room.protect?' · 放射防护机房':''} · 接入设备 ${ds.length} 台</div>`;
+  let body=`<div class="meta"><i>房间功能：</i>${t.f}${room.protect?'（设铅玻璃观察窗与铅防护门）':''}</div>`;
+  if(ds.length===0)body+=`<div class="meta" style="opacity:.75;border:1px dashed rgba(120,180,220,.35);padding:10px;border-radius:8px">该房间设备数据待接入<br><span style="color:#6f9dbb">后续对接医院设备台账后，此处会显示房间内的设备清单、在线状态与变量实时值。</span></div>`;
   else body+=`<div class="devlist">`+ds.map(d=>devCard(d)).join('')+`</div>`;
   document.getElementById('pbody').innerHTML=body;
   document.getElementById('pbody').scrollTop=0;
@@ -527,12 +512,13 @@ function showRoom(room){
   bindDevCards();
 }
 function devCard(d){
-  const s=ST[d.st];
+  const s=ST[d.st]||ST.run;
+  const vs=varsCT.filter(v=>!v.dev || v.dev===d.no);
   return `<div class="dev ${selDev&&selDev.no===d.no?'sel':''}" data-no="${d.no}">
     <div class="d1"><span class="dot ${s[1]}"></span>${d.n}<span class="no">${d.no}</span></div>
-    <div class="d2">状态：<b style="color:${s[2]}">${s[0]}</b> ｜ 运行 <b>${d.hrs}h</b><br>
-    购置：<b style="color:#cde">${d.buy}</b> ｜ 保修至 <b style="color:#cde">${d.wty}</b><br>
-    计量检定：<b style="color:#cde">${d.cal}</b> ｜ 上次巡检 <b style="color:#cde">2026-12-05</b></div>
+    <div class="d2">状态：<b style="color:${s[2]}">${s[0]}</b> ｜ 变量 <b>${vs.length}</b><br>
+    网关：<b style="color:#cde">${d.gw||'—'}</b><br>
+    所属组织：<b style="color:#cde">${d.org||'—'}</b></div>
   </div>`;
 }
 function bindDevCards(){
@@ -545,43 +531,45 @@ function bindDevCards(){
   });
 }
 function showDev(d){
-  const room=floors[curFloor].rooms.find(rm=>rm.name===d.room)||{name:d.room,type:'device'};
-  const s=ST[d.st];
+  const s=ST[d.st]||ST.run;
+  const vs=varsCT.filter(v=>!v.dev || v.dev===d.no);
   document.getElementById('phead').innerHTML=`<h3>${d.n}</h3><div class="sub">编号 ${d.no} · 位于「${d.room}」</div>`;
-  const life=[
-    ['当前状态',s[0],s[2]],['累计运行',d.hrs+' 小时','#cde5f5'],
-    ['购置时间',d.buy,'#cde5f5'],['保修到期',d.wty,'#cde5f5'],
-    ['计量/检定',d.cal,'#cde5f5'],['上次巡检','2026-12-05','#cde5f5'],
-    ['下次维保',(d.st==='main'?'维保中（预计 2026-12-28 完成）':'2027-01-08'),d.st==='main'?'#ffc53d':'#cde5f5'],
-    ['生命周期阶段',(parseInt(d.buy)<2021?'稳定运行期':'效能优化期'),'#9fd8ff']
+  const rows=[
+    ['当前状态',s[0],s[2]],['接入时间',d.join||'—','#cde5f5'],
+    ['所属组织',d.org||'—','#cde5f5'],['网关',d.gw||'—','#cde5f5'],
+    ['设备模板',d.tpl||'—','#cde5f5'],['监控变量',vs.length+' 个','#9fd8ff']
   ];
   document.getElementById('pbody').innerHTML=`
-    <div class="meta"><i>所属房间：</i>${d.room}</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px">
-      ${life.map(r=>`<tr>
+      ${rows.map(r=>`<tr>
         <td style="padding:7px 6px;color:#7fa9c8;border-bottom:1px solid rgba(90,160,215,.15);white-space:nowrap">${r[0]}</td>
         <td style="padding:7px 6px;color:${r[2]};font-weight:600;border-bottom:1px solid rgba(90,160,215,.15);text-align:right">${r[1]}</td></tr>`).join('')}
     </table>
-    <div style="margin-top:10px;font-size:11px;color:#6295b8;line-height:1.7">
-      全生命周期节点：购置验收 → 安装调试 → 培训上岗 → 计量检定 → 日常巡检 → 维保校准 → 效益评估 → 报废更新
-    </div>`;
+    ${vs.length?`<div style="margin-top:10px">
+      <div style="font-size:12px;color:#8fb8d4;margin-bottom:6px">实时变量（来自有人云平台）</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+      ${vs.map(v=>`<tr><td style="padding:5px 6px;color:#a9cbe2">${v.name}</td><td style="padding:5px 6px;text-align:right;color:#7fe0b8;font-weight:700">${v.v}</td></tr>`).join('')}
+      </table>${SNAP_TIME?`<div style="font-size:10.5px;color:#5d8aa8;margin-top:6px">快照：${SNAP_TIME}</div>`:''}
+    </div>`:`<div style="margin-top:10px;font-size:11.5px;color:#6f9dbb;border:1px dashed rgba(120,180,220,.35);padding:10px;border-radius:8px">该设备变量数据待接入</div>`}`;
   panel.style.display='flex';
 }
 
-/* 底部统计 */
+/* 底部统计（真实数据接入前显示占位，不造假数据） */
 function renderStats(){
-  const total=devices.length;
-  const cnt=k=>devices.filter(d=>d.st===k).length;
+  const has=devices.length>0;
+  const online=devices.filter(d=>d.st==='run').length;
+  const off=devices.filter(d=>d.st==='off').length;
+  const alarm=devices.filter(d=>d.st==='alarm').length;
   const rooms=floors.reduce((s,f)=>s+f.rooms.length,0);
+  const V=(v)=>has?v:'—';
   const html=`
-    <div class="stat"><b class="c-total">${total}</b><span>在册装备</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-run">${cnt('run')}</b><span>正常运行</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-idle">${cnt('idle')}</b><span>待机备机</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-main">${cnt('main')}</b><span>维保中</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-fault">${cnt('fault')}</b><span>故障</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-total">${V(devices.length)}</b><span>接入设备</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-run">${V(online)}</b><span>在线</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-off">${V(off)}</b><span>离线</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-fault">${V(alarm)}</b><span>报警</span></div><div class="sep"></div>
+    <div class="stat"><b class="c-total">${V(varsCT.length)}</b><span>监控变量</span></div><div class="sep"></div>
     <div class="stat"><b class="c-total">${rooms}</b><span>管理房间</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-run">96.8%</b><span>本月巡检完成率</span></div><div class="sep"></div>
-    <div class="stat"><b class="c-run">42</b><span>维保工单(闭环)</span></div>`;
+    <div class="stat"><b class="c-idle" style="font-size:14px;letter-spacing:1px">${has?'已接入':'待接入'}</b><span>数据通道</span></div>`;
   document.getElementById('stats').innerHTML=html;
 }
 renderStats();
