@@ -1982,6 +1982,12 @@ const MODELS = {
     for(const x of [-8,8]) bx(g,M.steel,2,12,4,x,34,-10);
     cy(g,M.black,4,2,-10,10,-6,'x'); cy(g,M.black,4,2,10,10,-6,'x');
   },
+  wchair(g){ // 走廊候诊椅（浅色座面，深色地面上高对比）
+    bx(g,M.chem,17,3,17,0,16.5,0);
+    const back=bx(g,M.chem,17,15,2.6,0,25.5,7.8); back.rotation.x=0.1;
+    for(const x of [-7,7]) for(const z of [-7,7]) cy(g,M.steel,0.8,15,x,7.5,z,'y');
+    bx(g,M.metal,17,1,2,0,17.8,-7.6);
+  },
   trainer(g){ // 四肢联动训练器
     bx(g,M.steel,44,4,22,0,8,0);
     bx(g,M.blue,14,3,14,0,26,8);
@@ -2113,6 +2119,25 @@ function buildWalls(group,room,ds){
 }
 
 const floorGroups=[], floorTitles=[];
+/* 走廊候诊座椅 [x, z, 朝向r]（沿墙边布置，避开门口与电梯厅） */
+const CORR_SEATS=[
+  /* F1 主走廊 */
+  [188,452,0],[282,452,0],[462,452,0],[558,452,0],
+  [740,388,2],[800,388,2],
+  /* F1 东段走廊（登记/PCR 前） */
+  [1015,452,0],[1105,452,0],
+  /* F2 主走廊 */
+  [192,452,0],[288,452,0],[492,452,0],[588,452,0],
+  /* F2 东段走廊（护士站前） */
+  [1015,388,2],[1085,388,2],
+  /* F3 主走廊 */
+  [192,452,0],[288,452,0],[472,452,0],[568,452,0],
+  /* F3 北带通道 */
+  [470,204,2],[520,204,2],
+  /* F3 东段走廊 */
+  [1010,452,0],[1120,452,0]
+];
+const CORR_SEAT_COUNTS=[8,6,8];
 function buildFloor(fi,F){
   const g=new THREE.Group();
   const slab=new THREE.Mesh(G.sharp,matSlab); slab.scale.set(1140,5,720); slab.position.set(600,2.5,410); slab.receiveShadow=true; slab.userData={kind:'floor',fi}; g.add(slab);
@@ -2155,6 +2180,20 @@ function buildFloor(fi,F){
   const title=labelSprite(F.name,'#bfe4ff',0.52);
   title.position.set(600,60,760);
   g.add(title); floorTitles.push(title);
+  /* 走廊候诊座椅 */
+  let seatBase=0; for(let i=0;i<fi;i++) seatBase+=CORR_SEAT_COUNTS[i];
+  const nSeats=CORR_SEAT_COUNTS[fi]||0;
+  for(let si=seatBase;si<seatBase+nSeats;si++){
+    const s=CORR_SEATS[si]; if(!s)continue;
+    const sg=new THREE.Group();
+    sg.position.set(s[0],6.4,s[1]);
+    sg.rotation.y=-(s[2]||0)*Math.PI/2;
+    try{ MODELS.wchair(sg); }catch(e){}
+    const sb=new THREE.Box3().setFromObject(sg);
+    if(!sb.isEmpty()){ const sz2=new THREE.Vector3(),ct2=new THREE.Vector3(); sb.getSize(sz2); sb.getCenter(ct2);
+      const blb=new THREE.Mesh(G_blobPlane,blobMat); blb.rotation.x=-Math.PI/2; blb.scale.set(sz2.x*1.22+6,sz2.z*1.22+6,1); blb.position.set(ct2.x-sg.position.x,0.5,ct2.z-sg.position.z); blb.renderOrder=2; sg.add(blb); }
+    g.add(sg);
+  }
   g.position.y=fi*142;
   return g;
 }
