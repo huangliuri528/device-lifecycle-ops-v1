@@ -2119,25 +2119,30 @@ function buildWalls(group,room,ds){
 }
 
 const floorGroups=[], floorTitles=[];
-/* 走廊候诊座椅 [x, z, 朝向r]（沿墙边布置，避开门口与电梯厅） */
-const CORR_SEATS=[
-  /* F1 主走廊 */
-  [188,452,0],[282,452,0],[462,452,0],[558,452,0],
-  [740,388,2],[800,388,2],
-  /* F1 东段走廊（登记/PCR 前） */
-  [1015,452,0],[1105,452,0],
-  /* F2 主走廊 */
-  [192,452,0],[288,452,0],[492,452,0],[588,452,0],
-  /* F2 东段走廊（护士站前） */
-  [1015,388,2],[1085,388,2],
-  /* F3 主走廊 */
-  [192,452,0],[288,452,0],[472,452,0],[568,452,0],
-  /* F3 北带通道 */
-  [470,204,2],[520,204,2],
-  /* F3 东段走廊 */
-  [1010,452,0],[1120,452,0]
-];
-const CORR_SEAT_COUNTS=[8,6,8];
+/* 走廊候诊座椅：按楼层自动沿走廊两侧墙排布（避让门洞、电梯厅与楼道口） */
+function seatPlan(F){
+  const doors=[];
+  F.rooms.forEach(r=>{
+    if(r.name==='电梯厅'||r.name==='疏散楼梯')return;
+    const ds=doorSide(r);
+    if(ds==='S')doors.push({x:r.x+r.w/2,z:r.y+r.h});
+    else if(ds==='N')doors.push({x:r.x+r.w/2,z:r.y});
+  });
+  const out=[];
+  (F.corr||[]).forEach(c=>{
+    if(c.h<58)return;                      /* 过窄的联络通道不放座椅 */
+    [[c.y,c.y+11,2],[c.y+c.h,c.y+c.h-11,0]].forEach(row=>{
+      const wz=row[0],sz=row[1],r=row[2];
+      for(let x=c.x+24;x<=c.x+c.w-24;x+=44){
+        let bad=false;
+        for(const d of doors){ if(Math.abs(d.z-wz)<9&&Math.abs(d.x-x)<31){bad=true;break;} }
+        if(!bad)out.push([Math.round(x),Math.round(sz),r]);
+      }
+    });
+  });
+  return out;
+}
+const SEAT_PLAN=floors.map(f=>seatPlan(f));
 function buildFloor(fi,F){
   const g=new THREE.Group();
   const slab=new THREE.Mesh(G.sharp,matSlab); slab.scale.set(1140,5,720); slab.position.set(600,2.5,410); slab.receiveShadow=true; slab.userData={kind:'floor',fi}; g.add(slab);
@@ -2150,9 +2155,9 @@ function buildFloor(fi,F){
       const shaft=new THREE.Mesh(G.sharp,M.gray); shaft.scale.set(room.w-8,58,room.h-8); shaft.position.set(room.x+room.w/2,29,room.y+room.h/2); shaft.castShadow=true; g.add(shaft);
       return;
     }
-    const baseCol=new THREE.Color(colMap[room.type]||'#7c8f9e');
-    const plateMat=new THREE.MeshPhysicalMaterial({color:baseCol.clone().multiplyScalar(0.72), roughness:0.5, metalness:0.1, clearcoat:0.5, clearcoatRoughness:0.35, emissive:0x000000, emissiveIntensity:0});
-    plateMat.userData={gloss:0.22};
+    /* 统一深蓝地板（全部房间地面同一深蓝色，用户要求） */
+    const plateMat=new THREE.MeshStandardMaterial({color:0x061631, roughness:0.78, metalness:0.0, emissive:0x000000, emissiveIntensity:0});
+    plateMat.userData={gloss:0.0};
     const tex=gridBase.clone(); tex.needsUpdate=true; tex.repeat.set(Math.max(1,room.w/26),Math.max(1,room.h/26));
     plateMat.map=tex;
     const plate=new THREE.Mesh(G.sharp,plateMat); plate.scale.set(room.w-1.5,1.4,room.h-1.5); plate.position.set(room.x+room.w/2,5.7,room.y+room.h/2);
@@ -2181,10 +2186,7 @@ function buildFloor(fi,F){
   title.position.set(600,60,760);
   g.add(title); floorTitles.push(title);
   /* 走廊候诊座椅 */
-  let seatBase=0; for(let i=0;i<fi;i++) seatBase+=CORR_SEAT_COUNTS[i];
-  const nSeats=CORR_SEAT_COUNTS[fi]||0;
-  for(let si=seatBase;si<seatBase+nSeats;si++){
-    const s=CORR_SEATS[si]; if(!s)continue;
+  (SEAT_PLAN[fi]||[]).forEach(s=>{
     const sg=new THREE.Group();
     sg.position.set(s[0],6.4,s[1]);
     sg.rotation.y=-(s[2]||0)*Math.PI/2;
@@ -2193,7 +2195,7 @@ function buildFloor(fi,F){
     if(!sb.isEmpty()){ const sz2=new THREE.Vector3(),ct2=new THREE.Vector3(); sb.getSize(sz2); sb.getCenter(ct2);
       const blb=new THREE.Mesh(G_blobPlane,blobMat); blb.rotation.x=-Math.PI/2; blb.scale.set(sz2.x*1.22+6,sz2.z*1.22+6,1); blb.position.set(ct2.x-sg.position.x,0.5,ct2.z-sg.position.z); blb.renderOrder=2; sg.add(blb); }
     g.add(sg);
-  }
+  });
   g.position.y=fi*142;
   return g;
 }
