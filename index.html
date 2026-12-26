@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN" data-page-node-id="fgyLEEcPgtU6hCvvDVbyMc">
+<head data-page-node-id="lEZv73cMNHYz9wPpHxwsUI">
+<meta charset="UTF-8" data-page-node-id="YmmOqEffttbZx3gZBHd1z1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ISqWSPFNDUMW9MGfl3Xo9r">
 <title>M区社区卫生服务中心 · 医疗装备3D数字孪生</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -62,29 +62,53 @@
   #legend{position:absolute;left:12px;top:56px;z-index:30;padding:9px 12px;font-size:11.5px;color:#9fc9e8;line-height:1.9;background:rgba(9,30,48,.75);border:1px solid rgba(84,160,214,.3);border-radius:8px}
   #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 2px;vertical-align:middle}
   #databadge{position:absolute;right:12px;top:56px;z-index:30;padding:7px 12px;font-size:11.5px;color:#ffd9a8;letter-spacing:.5px;background:rgba(120,70,10,.35);border:1px solid rgba(255,180,90,.4);border-radius:8px}
-  #hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:29;font-size:12px;color:rgba(160,210,240,.85);letter-spacing:1px;pointer-events:none}
+  #hint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:29;font-size:12px;color:rgba(160,210,240,.85);letter-spacing:1px;pointer-events:none;text-align:center}
 </style>
 </head>
-<body>
-<div id="topbar">
-  <div id="crumb">医疗装备全生命周期运维 · <b>数字孪生视图</b></div>
-  <div class="floorTabs">
-    <div class="ftab" data-fl="0">F1 影像·检验</div>
-    <div class="ftab" data-fl="1">F2 中医康复</div>
-    <div class="ftab" data-fl="2">F3 病房·接种</div>
+<body data-page-node-id="WNYAyQ6aXeuVCylRtboxfG">
+<style>
+  /* 后期暗角（不遮挡交互） */
+  #vig{position:absolute;inset:46px 0 64px 0;z-index:20;pointer-events:none;
+       background:radial-gradient(ellipse 78% 72% at 50% 46%, rgba(0,0,0,0) 55%, rgba(3,10,20,.30) 100%)}
+  /* 多角度观察工具条 */
+  #viewbar{position:absolute;left:12px;bottom:76px;z-index:32;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:620px;justify-content:flex-start;
+       padding:6px 9px;background:rgba(9,30,48,.82);border:1px solid rgba(84,160,214,.32);border-radius:8px;backdrop-filter:blur(4px)}
+  #viewbar .vb-title{font-size:11px;color:#7fb8dd;letter-spacing:1px;margin-right:2px}
+  #viewbar .vb{padding:4px 9px;font-size:11.5px;cursor:pointer;color:#b8d8f0;border:1px solid rgba(96,168,220,.32);border-radius:5px;background:rgba(16,50,80,.5);transition:.18s;user-select:none;font-family:inherit}
+  #viewbar .vb:hover{background:rgba(30,90,140,.7);color:#fff;border-color:#4aa8e8}
+  #viewbar .vb.on{background:linear-gradient(120deg,#1c6fb0,#12507f);color:#fff;border-color:#4aa8e8;box-shadow:0 0 10px rgba(74,168,232,.4)}
+</style>
+<div id="topbar" data-page-node-id="n3cdulXggVts74K3ZYkrcg">
+  <div id="crumb" data-page-node-id="pNSNb64WzelYBJre0PHMF7">医疗装备全生命周期运维 · <b data-page-node-id="dstoXFNFyVnJZsPEScNEaS">数字孪生视图</b></div>
+  <div class="floorTabs" data-page-node-id="9pQih9olpgAZ2inH6BdvqU">
+    <div class="ftab" data-fl="0" data-page-node-id="0414DrmptdMp0rFQ3E0H5R">F1 影像·检验</div>
+    <div class="ftab" data-fl="1" data-page-node-id="nTDa4kNxAQqnZDDqzmDEdj">F2 中医康复</div>
+    <div class="ftab" data-fl="2" data-page-node-id="eTObfUNwoLyXqhyuBKAIvD">F3 病房·接种</div>
   </div>
-  <div id="btnBack">⟲ 返回全楼</div>
+  <div id="btnBack" data-page-node-id="phYqDAbr4o7AQvNYH9wOtw">⟲ 返回全楼</div>
 </div>
-<div id="cv3d"></div>
-<div id="tip"></div>
-<div id="legend">
-  <i class="st-run"></i>在线<i class="st-off"></i>离线<i class="st-fault"></i>报警<br>
-  <span style="opacity:.85">建筑/设备为静态3D建模 · 拖动旋转/滚轮缩放 · 状态数据待接入医院系统</span>
+<div id="viewbar" data-page-node-id="Wx4agJtipveNgoaPmtwxWd">
+  <span class="vb-title" data-page-node-id="WQkduoCw3EbRMrXsn9E7YK">视角</span>
+  <button class="vb" data-v="iso" title="默认轴测视角" data-page-node-id="HxlfG25CcBovOIxpKXhnIo">轴测</button>
+  <button class="vb" data-v="front" title="正南面" data-page-node-id="s1B5nBwvH40OzwVsnh1KvZ">正面</button>
+  <button class="vb" data-v="back" title="正北面" data-page-node-id="CDmWWp1Fy5X4yWrm9ntgAE">背面</button>
+  <button class="vb" data-v="left" title="正西面" data-page-node-id="9oICUjgZunn1nxWpZqJL0B">左侧</button>
+  <button class="vb" data-v="right" title="正东面" data-page-node-id="gaAvfHGfLsl75xKiy7huHG">右侧</button>
+  <button class="vb" data-v="top" title="正上方俯视" data-page-node-id="vjpsq2EeLAi0cHacIpUjib">俯视</button>
+  <button class="vb" data-v="low" title="低角度仰视" data-page-node-id="pAXwXKNs8H86MQq9TBN0Y9">仰视</button>
+  <button class="vb" id="btnOrbit" title="自动360°环绕巡航" data-page-node-id="RpzVFUHipMKVSg0MoRakZ0">⟳ 环绕</button>
 </div>
-<div id="databadge">数据通道待接入 · 后续对接医院系统</div>
-<div id="hint"></div>
-<div id="panel"><div class="pclose" id="pclose">×</div><div class="phead" id="phead"></div><div class="pbody" id="pbody"></div></div>
-<div id="stats"></div>
+<div id="cv3d" data-page-node-id="B8UWXeJ5B1bJWQdiCkGaYK"></div>
+<div id="vig" data-page-node-id="c8HhXnHCLq7i32VyXSSEsi"></div>
+<div id="tip" data-page-node-id="W4CH7FbZmdryRYDEUC8z7W"></div>
+<div id="legend" data-page-node-id="utY1SBbMeWQFkegtNqp1qc">
+  <i class="st-run" data-page-node-id="aKAnaFuETA7bGx441crdSU"></i>在线<i class="st-off" data-page-node-id="SN23fJHGJ4SqqNzsgv2zFc"></i>离线<i class="st-fault" data-page-node-id="GSalhcqExR3BelUPW8DqIT"></i>报警<br data-page-node-id="HHZc2nZHymYAG0AvMHTENU">
+  <span style="opacity:.85" data-page-node-id="mwELM4NCEAQkELmdeqjRUL">建筑/设备为静态3D建模 · 拖动旋转/滚轮缩放 · 状态数据待接入医院系统</span>
+</div>
+<div id="databadge" data-page-node-id="k2uHGwTPf6aq26A2P68HFH">数据通道待接入 · 后续对接医院系统</div>
+<div id="hint" data-page-node-id="1JKuhjuHRhy8MLKQiSvJlv"></div>
+<div id="panel" data-page-node-id="hz3nZhlT6Xr0AhySt8ETZ5"><div class="pclose" id="pclose" data-page-node-id="G2bVp1cgXH695JD5D6sW9S">×</div><div class="phead" id="phead" data-page-node-id="57NMCQFx8LqPQB4F4Wq6hV"></div><div class="pbody" id="pbody" data-page-node-id="LDDsw70hcGWfyrehSo7r5v"></div></div>
+<div id="stats" data-page-node-id="5jEDF4MJGNy75xmBTDpihb"></div>
 
 <script>
 /**
@@ -1618,16 +1642,20 @@ const camera = new THREE.PerspectiveCamera(42, 1.6, 5, 12000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.09;
-controls.maxPolarAngle = Math.PI*0.492;
+controls.minPolarAngle = 0.02;              /* 允许正上方俯视 */
+controls.maxPolarAngle = Math.PI*0.86;      /* 允许低角度仰视，接近 360° 无死角观察 */
 controls.minDistance = 70;
-controls.maxDistance = 4200;
+controls.maxDistance = 4600;
 controls.zoomSpeed = 0.9;
 controls.rotateSpeed = 0.75;
-controls.screenSpacePanning = false;
+controls.panSpeed = 0.7;
+controls.screenSpacePanning = true;         /* 平移跟随屏幕，任意角度都顺手 */
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.9;
 
-/* 灯光：半球光 + 主日光(投影) + 冷色补光 */
-scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x0f1e2c, 0.08));
-const sun = new THREE.DirectionalLight(0xfff2dd, 2.0);
+/* 灯光：柔和均匀为底（半球光增强）+ 主日光(软阴影) + 冷色补光 */
+scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x0f1e2c, 0.34));
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.62);
 sun.position.set(1180, 1750, 1250);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096,4096);
@@ -1637,9 +1665,9 @@ sun.shadow.camera.near=300; sun.shadow.camera.far=5600;
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.bias=-0.00045;
 sun.shadow.normalBias=1.5;
-sun.shadow.radius=2.5;
+sun.shadow.radius=3.4;
 scene.add(sun);
-const fillLight = new THREE.DirectionalLight(0x86b3e6, 0.12);
+const fillLight = new THREE.DirectionalLight(0x86b3e6, 0.18);
 fillLight.position.set(-900, 850, -750);
 scene.add(fillLight);
 
@@ -1694,6 +1722,9 @@ const MODELS = {
     tor(g,M.ring,24,3.2,0,35,18.6);
     tor(g,M.dgray,21.4,1,0,35,19.2);
     cy(g,M.bore,21,2,0,35,19.1,'z');
+    /* 定位激光十字（机架前脸） */
+    bx(g,matLaser,0.9,34,1,0,35,19.6);
+    bx(g,matLaser,34,0.9,1,0,35,19.6);
     bx(g,M.screen,10,2,1.6,0,58,16.6);
     bx(g,M.dark,2.6,24,18,-33.4,38,2);
     screenMon(g,-34.8,52,4,9,7,-Math.PI/2,-0.05);
@@ -1721,6 +1752,10 @@ const MODELS = {
     bx(g,M.whiteP,28,4,84,0,17,78);
     bx(g,M.matt,24,5,78,0,21,80);
     bx(g,M.whiteP,14,2,12,0,24.5,47);
+    /* 磁体环向接缝 + 床上线圈 */
+    tor(g,M.dgray,33.6,0.8,0,40,10); tor(g,M.dgray,33.6,0.8,0,40,-14);
+    bx(g,M.dark,20,6,13,0,26.5,46);
+    bx(g,M.blue,15,4,9,0,29.5,46);
   },
   dr(g){ // 落地立柱DR：立柱+横臂+悬吊球管+胸片架+摄片床
     bx(g,M.dgray,20,80,20,-52,40,0);
@@ -1737,6 +1772,10 @@ const MODELS = {
     bx(g,M.dgray,6,64,8,62,36,6);
     bx(g,M.whiteP,26,50,4,62,41,6);
     bx(g,M.dark,20,20,2,62,40,8.2);
+    /* 胸片架激光对位十字 + 球管限束器视野灯 */
+    bx(g,matLaser,0.7,15,0.8,60.7,40,8.2);
+    bx(g,matLaser,0.7,0.8,15,60.7,40,8.2);
+    bx(g,matLaser,5,0.7,5,5,27,0);
   },
   us(g){ // 彩超：推车+主机+显示器+探头
     cy(g,M.black,2,3,-8,-8,-6,'y'); cy(g,M.black,2,3,8,-8,-6,'y');
@@ -1885,6 +1924,8 @@ const MODELS = {
     bx(g,M.glass,34,22,1.2,0,42,15.2);
     bx(g,M.dark,34,1.5,2,0,30,15.4);
     bx(g,M.screen,10,5,0.8,14,56,15.2);
+    bx(g,M.dark,1.4,56,1.4,0,32,15.1);
+    cy(g,M.metal,0.8,9,-4,34,15.5,'y'); cy(g,M.metal,0.8,9,4,34,15.5,'y');
   },
   cabL(g){ // 治疗车
     bx(g,M.steel,34,2,22,0,10,0);
@@ -2041,10 +2082,47 @@ const MODELS = {
 /* ================= 楼层与房间构建 ================= */
 const colMap={imaging:'#3d8fd4',device:'#5b7ea6',lab:'#2fb3a3',waiting:'#c9a24a',tcm:'#7cae4c',rehab:'#b3bd4c',treat:'#d4825e',ward:'#9b74c9',vaccine:'#d49c4c',test:'#d074a0',public:'#7c8f9e'};
 const WALL_H=26, WALL_T=5, DOOR=34;
-const matWall = new THREE.MeshStandardMaterial({color:0x93a8ba, roughness:0.62, metalness:0.06});
+const matWall = new THREE.MeshStandardMaterial({color:0xb9c7d0, roughness:0.82, metalness:0.04});   // 墙面：浅蓝白半哑光
 const matSlab = new THREE.MeshStandardMaterial({color:0x122740, roughness:0.85, metalness:0.08});
-const matCorr = new THREE.MeshStandardMaterial({color:0x1e3a54, roughness:0.8, metalness:0.08});
+const matCorr = new THREE.MeshStandardMaterial({color:0x071828, roughness:0.5,  metalness:0.06});  // 走廊：PVC地材深蓝微反光
 const matDoor = new THREE.MeshStandardMaterial({color:0xc3cfd9, roughness:0.55, metalness:0.1});
+/* 细节材质：防撞扶手/踢脚线/导诊线/激光定位灯 */
+const matRail  = new THREE.MeshStandardMaterial({color:0x3e7fb0, roughness:0.5,  metalness:0.08});
+const matRailD = new THREE.MeshStandardMaterial({color:0x2c5f88, roughness:0.55, metalness:0.1});
+const matSkirt = new THREE.MeshStandardMaterial({color:0x86929c, roughness:0.6,  metalness:0.05});
+const matGuide = new THREE.MeshStandardMaterial({color:0x2e6fa3, roughness:0.45, metalness:0.1});
+const matLaser = new THREE.MeshStandardMaterial({color:0xff5040, emissive:0xff2a1a, emissiveIntensity:1.35, roughness:0.4});
+/* 室内细化材质 */
+const matSeam   = new THREE.MeshStandardMaterial({color:0x14304c, roughness:0.7, metalness:0.05});   // 地砖接缝
+const matArrow  = new THREE.MeshStandardMaterial({color:0x66c2ff, emissive:0x2a86c8, emissiveIntensity:0.35, roughness:0.4}); // 地面导向箭头
+const matCeilL  = new THREE.MeshStandardMaterial({color:0xcfe6f5, emissive:0xa8d8f8, emissiveIntensity:0.45, roughness:0.35});  // 吊顶灯带
+const matSignBg = new THREE.MeshStandardMaterial({color:0x154469, roughness:0.45, metalness:0.1});
+const matDesk   = new THREE.MeshStandardMaterial({color:0xdbe4ea, roughness:0.5, metalness:0.05});
+const matBench  = new THREE.MeshStandardMaterial({color:0x5f7f96, roughness:0.6, metalness:0.08});
+/* 小型门牌文字纹理（科室铭牌） */
+function doorSign(text,w){
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=64;
+  const c=cv.getContext('2d');
+  c.fillStyle='#12446c'; c.fillRect(0,0,256,64);
+  c.strokeStyle='#6fb8e8'; c.lineWidth=3; c.strokeRect(3,3,250,58);
+  c.fillStyle='#eaf6ff'; c.textAlign='center'; c.textBaseline='middle';
+  c.font='600 26px "Microsoft YaHei",sans-serif';
+  c.fillText(text.slice(0,9),128,33);
+  const tex=new THREE.CanvasTexture(cv);
+  return new THREE.Mesh(new THREE.PlaneGeometry(w||44,11),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+}
+/* 候诊叫号屏 */
+function callScreen(g,x,z,ry){
+  const cg=new THREE.Group(); cg.position.set(x,0,z); cg.rotation.y=ry||0; g.add(cg);
+  bx(cg,M.black,44,3,3,0,25,0);
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=96;
+  const c=cv.getContext('2d'); c.fillStyle='#0a1a2a'; c.fillRect(0,0,256,96);
+  c.fillStyle='#5ad0ff'; c.font='700 30px "Microsoft YaHei",sans-serif'; c.fillText('A018 请就诊',14,40);
+  c.fillStyle='#9fc9e8'; c.font='500 18px "Microsoft YaHei",sans-serif'; c.fillText('影像科 · 候诊叫号',14,74);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(40,15),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
+  pl.position.set(0,25,1.7); cg.add(pl);
+  bx(cg,M.steel,3,24,3,-18,12,0); bx(cg,M.steel,3,24,3,18,12,0);
+}
 
 function doorSide(room){
   if(room.name==='电梯厅'||room.name==='疏散楼梯')return 'X';
@@ -2086,6 +2164,11 @@ function wallSeg(group,x0,z0,ww,dd){
 function doorLeaf(group,cx,z,dir){
   const door=new THREE.Group(); door.position.set(cx-DOOR/2,0,z); door.rotation.y=(dir==='S'?0.85:-0.85); group.add(door);
   const leaf=new THREE.Mesh(G.box,matDoor); leaf.scale.set(DOOR,WALL_H-4,1.6); leaf.position.set(DOOR/2,(WALL_H-4)/2,0); leaf.castShadow=true; door.add(leaf);
+  /* 门把手（上下两道拉杆） */
+  const hb=new THREE.Mesh(G.box,M.metal); hb.scale.set(7,1.6,1.6); hb.position.set(DOOR-4.5,10,1.6); door.add(hb);
+  const hb2=hb.clone(); hb2.position.y=18; door.add(hb2);
+  /* 门框边梃 */
+  const st=new THREE.Mesh(G.box,matRailD); st.scale.set(1.8,WALL_H-4,2); st.position.set(0.9,(WALL_H-4)/2,0); door.add(st);
 }
 function buildWalls(group,room,ds){
   const {x,y,w,h}=room;
@@ -2143,6 +2226,107 @@ function seatPlan(F){
   return out;
 }
 const SEAT_PLAN=floors.map(f=>seatPlan(f));
+
+/* ================= 场景人物（尺度参照与氛围） ================= */
+const PM={
+  coatDoc: new THREE.MeshStandardMaterial({color:0xf3f6f8, roughness:0.62}),
+  coatTech:new THREE.MeshStandardMaterial({color:0xe3ebf1, roughness:0.62}),
+  coatNurse:new THREE.MeshStandardMaterial({color:0xf8fcff, roughness:0.55}),
+  pants:  new THREE.MeshStandardMaterial({color:0x3a4654, roughness:0.85}),
+  pants2: new THREE.MeshStandardMaterial({color:0x57616e, roughness:0.85}),
+  skin:   new THREE.MeshStandardMaterial({color:0xe8c49f, roughness:0.7}),
+  hair:   new THREE.MeshStandardMaterial({color:0x2a241e, roughness:0.92}),
+  hairG:  new THREE.MeshStandardMaterial({color:0x9b9488, roughness:0.92}),
+  top1:   new THREE.MeshStandardMaterial({color:0x7f95b8, roughness:0.78}),
+  top2:   new THREE.MeshStandardMaterial({color:0xb5876a, roughness:0.78}),
+  top3:   new THREE.MeshStandardMaterial({color:0x6f9e8a, roughness:0.78}),
+  blanket:new THREE.MeshStandardMaterial({color:0x5f8fa8, roughness:0.88})
+};
+/* pose: stand / sit(面向-z，同候诊椅) / lie(沿本地z轴，头朝-z)；pi: 患者配色号 */
+function mkPerson(g,pose,kind,pi){
+  const coatMat=kind==='doc'?PM.coatDoc:kind==='tech'?PM.coatTech:kind==='nurse'?PM.coatNurse:[PM.top1,PM.top2,PM.top3][pi||0];
+  const pantMat=(kind==='patient')?PM.pants2:PM.pants;
+  const hairMat=(pi===2)?PM.hairG:PM.hair;
+  function head(neck,hy){
+    cy(g,PM.skin,2.2,4,0,neck,0,'y');
+    sph(g,PM.skin,6.8,0,hy,0);
+    const h=sph(g,hairMat,7,0,hy+2.4,1.4); h.scale.set(7,5.2,7);
+  }
+  function arms(yTop,az){
+    for(const ax of [-10,10]){ bx(g,coatMat,4.6,24,5.6,ax,yTop,az||0); sph(g,PM.skin,2.2,ax,yTop-13,az||0); }
+  }
+  if(pose==='stand'){
+    for(const lx of [-4.8,4.8]) bx(g,pantMat,6.4,30,7,lx,15,0);
+    for(const lx of [-4.8,4.8]) bx(g,M.black,7,3.2,10,lx,1.6,-1.6);
+    bx(g,coatMat,17,28,11.5,0,39,0);
+    bx(g,coatMat,18,12,12,0,24.5,0);
+    arms(38); head(54.5,62.5);
+  }else if(pose==='sit'){
+    for(const lx of [-4.6,4.6]) bx(g,pantMat,6.4,6,16,lx,16,-8);
+    for(const lx of [-4.6,4.6]) bx(g,pantMat,5.4,13,5.4,lx,8.2,-14.5);
+    for(const lx of [-4.6,4.6]) bx(g,M.black,6.4,3,9,lx,1.5,-17);
+    bx(g,coatMat,16.5,26,10.5,0,31.5,0);
+    bx(g,coatMat,17.5,10,11,0,23.5,0);
+    arms(31,-1); head(46.5,53.5);
+  }else{
+    sph(g,PM.skin,6.8,0,6,-21);
+    const hb=sph(g,hairMat,6.6,0,7.5,-23.5); hb.scale.set(6.6,4.4,6.6);
+    bx(g,coatMat,17,9,30,0,5,0);
+    for(const lx of [-4.6,4.6]) bx(g,pantMat,6.4,7,26,lx,3.5,20);
+    bx(g,PM.blanket,20,3.6,32,0,7.5,22);
+  }
+}
+/* 人物布置表：[x, z, 朝向r, 姿态, 身份, 配色号, 距地高] */
+const PEOPLE=[
+  [ [295,318,0,'stand','tech'],[345,168,0,'lie','patient',0,25],[110,192,0,'lie','patient',1,23.5],[185,316,0,'stand','doc'],[1040,396,0,'stand','patient',1] ],
+  [ [168,524,1,'stand','doc'],[214,548,3,'stand','patient',2],[140,344,0,'stand','doc'] ],
+  [ [140,554,0,'stand','nurse'],[85,115,3,'lie','patient',1,19],[85,270,3,'lie','patient',2,19],[690,132,0,'stand','patient',0] ]
+];
+
+/* 设备状态指示灯登记表（数据接入后按状态变色） */
+const ledByNo={};
+function refreshDevLights(){
+  Object.keys(ledByNo).forEach(function(no){
+    const led=ledByNo[no]; if(!led)return;
+    const st=devStatus(no);
+    const c=st==null?0x7f93a8:(st==='run'?0x35d073:st==='off'?0x5f6c78:0xff4455);
+    led.material.color.setHex(c); led.material.emissive.setHex(c);
+    led.material.emissiveIntensity=st==='alarm'?1.6:(st==null?0.32:0.95);
+  });
+}
+
+/* 走廊墙面细节：防撞扶手 + 踢脚线（避开座椅与门口的空档自动填充） */
+function wallRails(g,fi){
+  const F=floors[fi];
+  const seats=SEAT_PLAN[fi]||[];
+  const rows=[];
+  (F.corr||[]).forEach(c=>{ if(c.h<58)return;
+    rows.push({z:c.y,dir:1,x0:c.x+6,x1:c.x+c.w-6});
+    rows.push({z:c.y+c.h,dir:-1,x0:c.x+6,x1:c.x+c.w-6});
+  });
+  rows.forEach(function(row){
+    const occ=[];
+    seats.forEach(s=>{ if(Math.abs(s[1]-row.z)<26) occ.push([s[0]-16,s[0]+16]); });
+    F.rooms.forEach(function(r){
+      if(r.name==='电梯厅'||r.name==='疏散楼梯')return;
+      const ds=doorSide(r); if(ds!=='S'&&ds!=='N')return;
+      const wz=ds==='S'?r.y+r.h:r.y;
+      if(Math.abs(wz-row.z)<6) occ.push([r.x+r.w/2-26,r.x+r.w/2+26]);
+    });
+    occ.sort(function(a,b){return a[0]-b[0];});
+    let cur=row.x0; const spans=[];
+    occ.forEach(function(o){ if(o[0]>cur) spans.push([cur,Math.min(o[0],row.x1)]); cur=Math.max(cur,o[1]); });
+    if(cur<row.x1) spans.push([cur,row.x1]);
+    spans.filter(function(s){return s[1]-s[0]>18;}).forEach(function(s){
+      const L=s[1]-s[0], cxm=(s[0]+s[1])/2, zr=row.z+row.dir*2.6;
+      [18.5,37.5].forEach(function(y){
+        const bar=bx(g,matRail,L,4.6,3.2,cxm,y,zr);
+        for(let k=0;k<=2;k++){ const bxp=s[0]+L*(0.15+0.35*k); bx(g,matRailD,2.2,7,2,bxp,y,row.z+row.dir*1.3); }
+      });
+      bx(g,matSkirt,L,5,1.8,cxm,8.9,zr+row.dir*0.3);
+    });
+  });
+}
 function buildFloor(fi,F){
   const g=new THREE.Group();
   const slab=new THREE.Mesh(G.sharp,matSlab); slab.scale.set(1140,5,720); slab.position.set(600,2.5,410); slab.receiveShadow=true; slab.userData={kind:'floor',fi}; g.add(slab);
@@ -2153,11 +2337,23 @@ function buildFloor(fi,F){
     const isLift=(room.name==='电梯厅'||room.name==='疏散楼梯');
     if(isLift){
       const shaft=new THREE.Mesh(G.sharp,M.gray); shaft.scale.set(room.w-8,58,room.h-8); shaft.position.set(room.x+room.w/2,29,room.y+room.h/2); shaft.castShadow=true; g.add(shaft);
+      if(room.name==='电梯厅'){
+        /* 电梯门（双开门 + 门套 + 楼层显示） */
+        const lz=room.y+room.h-3.5;
+        bx(g,M.dark,46,40,2,room.x+room.w/2,26,lz);
+        bx(g,M.steel,20,36,1.6,room.x+room.w/2-10.5,23,lz+1.2);
+        bx(g,M.steel,20,36,1.6,room.x+room.w/2+10.5,23,lz+1.2);
+        bx(g,matSignBg,18,7,1.4,room.x+room.w/2,47,lz+1.4);
+        bx(g,matCeilL,8,2,1,room.x+room.w/2,47,lz+2.2);
+        /* 楼梯扶手示意 */
+      }else{
+        for(let st=0;st<7;st++) bx(g,matSkirt,room.w-16,2,9,room.x+room.w/2,8+st*7,room.y+14+st*10);
+      }
       return;
     }
-    /* 统一深蓝地板（全部房间地面同一深蓝色，用户要求） */
-    const plateMat=new THREE.MeshStandardMaterial({color:0x061631, roughness:0.78, metalness:0.0, emissive:0x000000, emissiveIntensity:0});
-    plateMat.userData={gloss:0.0};
+    /* 统一深蓝地板 + PVC地材轻微反光 */
+    const plateMat=new THREE.MeshPhysicalMaterial({color:0x061631, roughness:0.55, metalness:0.06, clearcoat:0.16, clearcoatRoughness:0.38, emissive:0x000000, emissiveIntensity:0});
+    plateMat.userData={gloss:0.06};
     const tex=gridBase.clone(); tex.needsUpdate=true; tex.repeat.set(Math.max(1,room.w/26),Math.max(1,room.h/26));
     plateMat.map=tex;
     const plate=new THREE.Mesh(G.sharp,plateMat); plate.scale.set(room.w-1.5,1.4,room.h-1.5); plate.position.set(room.x+room.w/2,5.7,room.y+room.h/2);
@@ -2175,9 +2371,28 @@ function buildFloor(fi,F){
       /* 接触阴影 */
       const bb=new THREE.Box3().setFromObject(dg);
       if(!bb.isEmpty()){ const sz=new THREE.Vector3(),ctr=new THREE.Vector3(); bb.getSize(sz); bb.getCenter(ctr);
-        if(sz.x>3&&sz.z>3){ const blob=new THREE.Mesh(G_blobPlane,blobMat); blob.rotation.x=-Math.PI/2; blob.scale.set(sz.x*1.22+6,sz.z*1.22+6,1); blob.position.set(ctr.x-dg.position.x,0.5,ctr.z-dg.position.z); blob.renderOrder=2; dg.add(blob); } }
+        if(sz.x>3&&sz.z>3){ const blob=new THREE.Mesh(G_blobPlane,blobMat); blob.rotation.x=-Math.PI/2; blob.scale.set(sz.x*1.22+6,sz.z*1.22+6,1); blob.position.set(ctr.x-dg.position.x,0.5,ctr.z-dg.position.z); blob.renderOrder=2; dg.add(blob); }
+        /* 状态指示灯（数据接入后按 运行/离线/报警 变色，未接入时灰蓝待命） */
+        const led=new THREE.Mesh(G.box,new THREE.MeshStandardMaterial({color:0x7f93a8,roughness:0.35,metalness:0.1,emissive:0x7f93a8,emissiveIntensity:0.32}));
+        led.scale.set(3.4,1.8,3.4);
+        led.position.set(ctr.x-sz.x/2+5.5, bb.max.y+1.2, ctr.z+sz.z/2-5.5);
+        g.add(led); ledByNo[it.no]=led; }
       g.add(dg);
     });
+    /* 科室门牌（挂在门洞上方，朝走廊） */
+    try{
+      const ds=doorSide(room);
+      const sign=doorSign(room.name,Math.min(48,room.w*0.55));
+      sign.rotation.y=ds==='N'?Math.PI:0;
+      const sz=ds==='N'?room.y+1.2:room.y+room.h-1.2;
+      sign.position.set(room.x+room.w/2, WALL_H-6, sz);
+      g.add(sign);
+    }catch(e){}
+    /* 房间吊顶灯带（细长发光条，增强室内照明层次） */
+    for(let k=0;k<2;k++){
+      const lx=room.x+room.w*(0.3+k*0.4), lz=room.y+room.h/2;
+      bx(g,matCeilL,Math.min(30,room.w*0.26),0.9,Math.min(5,room.h*0.07),lx,WALL_H-1.2,lz);
+    }
     const lab=labelSprite(room.name,'#dff0ff');
     lab.position.set(room.x+room.w/2,WALL_H+14,room.y+room.h/2);
     g.add(lab); roomLabels.push(lab);
@@ -2185,8 +2400,8 @@ function buildFloor(fi,F){
   const title=labelSprite(F.name,'#bfe4ff',0.52);
   title.position.set(600,60,760);
   g.add(title); floorTitles.push(title);
-  /* 走廊候诊座椅 */
-  (SEAT_PLAN[fi]||[]).forEach(s=>{
+  /* 走廊候诊座椅（部分座椅上安排就座患者） */
+  (SEAT_PLAN[fi]||[]).forEach(function(s,si2){
     const sg=new THREE.Group();
     sg.position.set(s[0],6.4,s[1]);
     sg.rotation.y=-(s[2]||0)*Math.PI/2;
@@ -2195,11 +2410,64 @@ function buildFloor(fi,F){
     if(!sb.isEmpty()){ const sz2=new THREE.Vector3(),ct2=new THREE.Vector3(); sb.getSize(sz2); sb.getCenter(ct2);
       const blb=new THREE.Mesh(G_blobPlane,blobMat); blb.rotation.x=-Math.PI/2; blb.scale.set(sz2.x*1.22+6,sz2.z*1.22+6,1); blb.position.set(ct2.x-sg.position.x,0.5,ct2.z-sg.position.z); blb.renderOrder=2; sg.add(blb); }
     g.add(sg);
+    if(si2%7===3){ const pg=new THREE.Group(); pg.position.set(s[0],6.4,s[1]); pg.rotation.y=-(s[2]||0)*Math.PI/2; mkPerson(pg,'sit','patient',si2%3); g.add(pg); }
   });
-  g.position.y=fi*142;
+  /* 走廊细节：导诊线 + 地面导向箭头 + 地砖横缝 + 吊顶灯带 */
+  (F.corr||[]).forEach(c=>{ if(c.h<58)return;
+    const gl=new THREE.Mesh(G.sharp,matGuide); gl.scale.set(c.w-60,0.7,5); gl.position.set(c.x+c.w/2,6.75,c.y+c.h/2); gl.receiveShadow=true; g.add(gl);
+    /* 地砖分缝（横向细线） */
+    for(let sx=c.x+40;sx<c.x+c.w-20;sx+=52){
+      const sm=new THREE.Mesh(G.sharp,matSeam); sm.scale.set(0.7,0.4,c.h-6); sm.position.set(sx,6.6,c.y+c.h/2); g.add(sm);
+    }
+    /* 地面导向箭头（沿走廊中线，间隔布置） */
+    for(let ax=c.x+90;ax<c.x+c.w-60;ax+=190){
+      const tri=new THREE.Mesh(new THREE.CircleGeometry(7,3),matArrow);
+      tri.rotation.x=-Math.PI/2; tri.rotation.z=-Math.PI/2; tri.position.set(ax,6.8,c.y+c.h*0.72); g.add(tri);
+    }
+    /* 走廊吊顶灯带（沿两侧） */
+    for(const lz of [c.y+16,c.y+c.h-16]){
+      bx(g,matCeilL,c.w-40,1.2,4,c.x+c.w/2,WALL_H-1.2,lz);
+    }
+  });
+  /* 候诊叫号屏 + 导诊登记台（一层影像走廊） */
+  if(fi===0){
+    callScreen(g,520,382,0);
+    callScreen(g,760,382,0);
+    /* 导诊台：走廊北段靠墙 */
+    const rd=new THREE.Group(); rd.position.set(150,6.4,458); g.add(rd);
+    bx(rd,matDesk,66,16,22,0,8,0);
+    bx(rd,matSignBg,68,4,24,0,17,0);
+    screenMon(rd,-16,26,-3,18,12,0,0);
+    bx(rd,M.whiteP,10,8,8,18,20,0);
+  }
+  [[50,448],[872,448]].forEach(function(bp){ const bg2=new THREE.Group(); bg2.position.set(bp[0],6.4,bp[1]); try{MODELS.bin(bg2);}catch(e){} g.add(bg2); });
+  [[44,382,1],[874,382,3]].forEach(function(cp){ const cg=new THREE.Group(); cg.position.set(cp[0],40,cp[1]); cg.rotation.y=-(cp[2]||0)*Math.PI/2; g.add(cg);
+    bx(cg,M.whiteP,3,3,7,0,0,3);
+    bx(cg,M.whiteP,8,4.5,15,0,2.5,-4);
+    cy(cg,M.black,2.4,1.6,0,2.5,-12,'x');
+  });
+  [262,614].forEach(function(fx2){ const fg=new THREE.Group(); g.add(fg);
+    bx(fg,M.red,22,30,5,fx2,24,379.5);
+    bx(fg,M.whiteP,14,3,1,fx2,30,382.4);
+    bx(fg,M.metal,16,1.4,1,fx2,15,382.4);
+  });
+  wallRails(g,fi);
+  /* 场景人物 */
+  (PEOPLE[fi]||[]).forEach(function(p){
+    const pg=new THREE.Group(); pg.position.set(p[0],6.4+(p[6]||0),p[1]); pg.rotation.y=-(p[2]||0)*Math.PI/2;
+    mkPerson(pg,p[3],p[4],p[5]);
+    const pb=new THREE.Box3().setFromObject(pg);
+    if(!pb.isEmpty()){ const sz3=new THREE.Vector3(),ct3=new THREE.Vector3(); pb.getSize(sz3); pb.getCenter(ct3);
+      if(sz3.x>3&&sz3.z>3){ const blb=new THREE.Mesh(G_blobPlane,blobMat); blb.rotation.x=-Math.PI/2; blb.scale.set(sz3.x*1.3+6,sz3.z*1.3+6,1); blb.position.set(ct3.x-pg.position.x,0.5,ct3.z-pg.position.z); blb.renderOrder=2; pg.add(blb); } }
+    g.add(pg);
+  });
+  g.position.y=0;
   return g;
 }
 floors.forEach((F,fi)=>{ const g=buildFloor(fi,F); scene.add(g); floorGroups.push(g); });
+refreshDevLights();
+const _applyTwinData=window.applyTwinData;
+window.applyTwinData=function(p){ if(_applyTwinData)_applyTwinData(p); refreshDevLights(); };
 
 /* ================= 建筑外观：基层医院实体建筑 ================= */
 const BS={x0:30,x1:1170,z0:50,z1:770,H:126};   /* 平面尺寸 30.8×19.5m，层高 3.4m */
@@ -2216,6 +2484,47 @@ const matWalk  =new THREE.MeshStandardMaterial({color:0x939ca3, roughness:0.82, 
 const matLeaf  =new THREE.MeshStandardMaterial({color:0x33623f, roughness:0.92, metalness:0});
 const matTrunk =new THREE.MeshStandardMaterial({color:0x584636, roughness:0.92, metalness:0});
 matWinG.userData={gloss:0.85}; matFrame.userData={gloss:0.3};
+
+/* 立面真石漆/瓷砖分格纹理（让外墙有真实细缝与质感，而非纯色板） */
+(function(){
+  const cv=document.createElement('canvas'); cv.width=cv.height=256;
+  const c=cv.getContext('2d');
+  c.fillStyle='#e8ecee'; c.fillRect(0,0,256,256);
+  /* 细微颗粒噪点 */
+  for(let i=0;i<2600;i++){
+    const x=Math.random()*256,y=Math.random()*256,v=224+Math.floor(Math.random()*24);
+    c.fillStyle='rgba('+v+','+(v+2)+','+(v+4)+',0.35)'; c.fillRect(x,y,1.6,1.6);
+  }
+  /* 瓷砖横竖细缝 */
+  c.strokeStyle='rgba(150,162,172,0.42)'; c.lineWidth=2;
+  for(let y=0;y<=256;y+=32){ c.beginPath(); c.moveTo(0,y); c.lineTo(256,y); c.stroke(); }
+  for(let x=0;x<=256;x+=64){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,256); c.stroke(); }
+  const tex=new THREE.CanvasTexture(cv); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(9,7);
+  matFacade.map=tex; matFacade.color.setHex(0xffffff); matFacade.needsUpdate=true;
+})();
+/* 人行道铺装纹理 */
+(function(){
+  const cv=document.createElement('canvas'); cv.width=cv.height=128;
+  const c=cv.getContext('2d'); c.fillStyle='#9aa3aa'; c.fillRect(0,0,128,128);
+  c.strokeStyle='rgba(110,120,128,0.5)'; c.lineWidth=2;
+  for(let y=0;y<=128;y+=32){ c.beginPath();c.moveTo(0,y);c.lineTo(128,y);c.stroke(); }
+  for(let x=0;x<=128;x+=32){ c.beginPath();c.moveTo(x,0);c.lineTo(x,128);c.stroke(); }
+  const tex=new THREE.CanvasTexture(cv); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(20,3);
+  matWalk.map=tex; matWalk.needsUpdate=true;
+})();
+const matPillar = new THREE.MeshStandardMaterial({color:0xd2dade, roughness:0.62, metalness:0.05});
+const matMullion= new THREE.MeshStandardMaterial({color:0x53616c, roughness:0.3,  metalness:0.7});
+const matGlassHi= new THREE.MeshStandardMaterial({color:0x8fc6e6, roughness:0.06, metalness:0.35, transparent:true, opacity:0.45});
+const matLine   = new THREE.MeshStandardMaterial({color:0xe6ebee, roughness:0.85, metalness:0});
+const matYellow = new THREE.MeshStandardMaterial({color:0xe6b84c, roughness:0.8,  metalness:0});
+const matAmbul  = new THREE.MeshPhysicalMaterial({color:0xf4f7f9, roughness:0.32, metalness:0.05, clearcoat:0.7});
+const matAmbulR = new THREE.MeshStandardMaterial({color:0xd83a35, roughness:0.45, metalness:0.05});
+const matCarA   = new THREE.MeshPhysicalMaterial({color:0x2e4a66, roughness:0.28, metalness:0.35, clearcoat:0.8});
+const matCarB   = new THREE.MeshPhysicalMaterial({color:0x8c99a5, roughness:0.3,  metalness:0.45, clearcoat:0.7});
+const matCarC   = new THREE.MeshPhysicalMaterial({color:0xb23b34, roughness:0.3,  metalness:0.3,  clearcoat:0.75});
+const matTire   = new THREE.MeshStandardMaterial({color:0x1d2227, roughness:0.85, metalness:0.05});
+const matLamp   = new THREE.MeshStandardMaterial({color:0xfff2c8, emissive:0xffe8a0, emissiveIntensity:1.1, roughness:0.3});
+const matFlag   = new THREE.MeshStandardMaterial({color:0xd9372c, roughness:0.75, metalness:0, side:THREE.DoubleSide});
 
 function shellBox(g,mat,x0,x1,z0,z1,y0,y1){
   const m=new THREE.Mesh(G.sharp,mat);
@@ -2235,14 +2544,18 @@ function textPlate(text,sub,w,h,bg,fg,line){
   const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));
 }
-/* 单扇窗：窗框+玻璃+竖梃+窗台 */
+/* 单扇窗：窗框+玻璃+竖梃+横梃+窗台+玻璃高光+窗帘 */
 function addWin(g,cx,cy,cz,w,h,ry){
   const grp=new THREE.Group(); grp.position.set(cx,cy,cz); if(ry)grp.rotation.y=ry; g.add(grp);
-  bx(grp,matFrame,w+4,h+4,3.4,0,0,0);
+  bx(grp,matMullion,w+4,h+4,3.4,0,0,0);
   bx(grp,matWinG,w,h,1.8,0,0,1.5);
-  bx(grp,matFrame,1.8,h,2.6,0,0,2.3);
-  bx(grp,matFrame,w,1.5,2.6,0,0,2.3);
-  bx(grp,matBand,w+12,4,7,0,-h/2-2,3.2);
+  /* 玻璃斜向高光条 + 室内浅色窗帘（增强玻璃通透与层次） */
+  bx(grp,matGlassHi,w*0.22,h*0.86,0.6,-w*0.22,0,2.1);
+  bx(grp,matGlassHi,w*0.08,h*0.86,0.6,-w*0.38,0,2.1);
+  bx(grp,matPillar,w*0.18,h*0.9,0.6,w*0.36,0,1.0);
+  bx(grp,matMullion,1.8,h,2.6,0,0,2.3);          /* 中竖梃 */
+  bx(grp,matMullion,w,1.5,2.6,0,-h*0.12,2.3);    /* 横梃 */
+  bx(grp,matBand,w+12,4.5,9,0,-h/2-2,3.4);       /* 外挑窗台 */
   grp.traverse(o=>{ if(o.isMesh)o.castShadow=false; });
   return grp;
 }
@@ -2266,9 +2579,65 @@ function facadeWins(g,fi,side){
   }
 }
 function tree(g,x,z,s){
-  cy(g,matTrunk,2.6*s,26*s,x,13*s,z,'y');
-  cone(g,matLeaf,13*s,36*s,x,36*s,z);
-  cone(g,matLeaf,9*s,22*s,x,56*s,z);
+  cy(g,matTrunk,2.4*s,24*s,x,12*s,z,'y');
+  /* 分层树冠：下大上小，略错落，比双层锥更自然 */
+  cone(g,matLeaf,14*s,30*s,x,33*s,z);
+  cone(g,matLeaf,11.5*s,24*s,x+2*s,49*s,z-1*s);
+  cone(g,matLeaf,8*s,19*s,x-1*s,62*s,z+1*s);
+  sph(g,matLeaf,3.2*s,x,72*s,z);
+}
+function bush(g,x,z,s){
+  sph(g,matLeaf,9*s,x,7*s,z);
+  sph(g,matLeaf,7*s,x+7*s,5.5*s,z-3*s);
+  sph(g,matLeaf,6.5*s,x-7*s,5*s,z+3*s);
+}
+function car(g,x,z,ry,bodyMat){
+  const cg=new THREE.Group(); cg.position.set(x,0,z); cg.rotation.y=ry||0; g.add(cg);
+  /* 车身（倒角）+ 车顶 + 车窗 + 四轮 */
+  bx(cg,bodyMat,46,16,92,0,13,0);
+  bx(cg,bodyMat,40,13,48,0,27,-4);
+  bx(cg,matWinG,36,10,44,0,27,-4);
+  bx(cg,matGlassHi,30,8,1.5,0,27,18.4);
+  bx(cg,matWinG,34,9,1.6,0,26,-28.2);
+  [[-21,-30],[21,-30],[-21,30],[21,30]].forEach(a=>{
+    const w=cy(cg,matTire,7.5,6,a[0],7.5,a[1],'x');
+    cy(cg,M.steel,3.2,6.4,a[0],7.5,a[1],'x');
+  });
+  bx(cg,matLamp,8,3,1, -14,14,46.2); bx(cg,matLamp,8,3,1, 14,14,46.2);
+  bx(cg,M.red,8,3,1, -14,14,-46.2); bx(cg,M.red,8,3,1, 14,14,-46.2);
+  cg.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+}
+function ambulance(g,x,z,ry){
+  const cg=new THREE.Group(); cg.position.set(x,0,z); cg.rotation.y=ry||0; g.add(cg);
+  bx(cg,matAmbul,50,24,112,0,18,0);
+  bx(cg,matAmbul,46,20,38,0,38,30);
+  bx(cg,matWinG,42,12,1.6,0,38,49);
+  bx(cg,matWinG,44,12,1.6,0,38,11.2);
+  /* 红色条纹 + 十字标识 */
+  bx(cg,matAmbulR,50.6,5,112,0,13,0);
+  bx(cg,matAmbulR,1,12,4,25.6,33,0); bx(cg,matAmbulR,1,4,12,25.6,33,0);
+  bx(cg,matAmbulR,1,12,4,-25.6,33,0); bx(cg,matAmbulR,1,4,12,-25.6,33,0);
+  /* 车顶警示灯 */
+  bx(cg,M.red,20,4,8,0,50,22); bx(cg,M.blue,20,4,8,0,50,15);
+  [[-23,-36],[23,-36],[-23,36],[23,36]].forEach(a=>cy(cg,matTire,8,6,a[0],8,a[1],'x'));
+  cg.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+}
+function streetLamp(g,x,z,ry){
+  const lg=new THREE.Group(); lg.position.set(x,0,z); lg.rotation.y=ry||0; g.add(lg);
+  cy(lg,matFrame,2,92,0,46,0,'y');
+  bx(lg,matFrame,26,2.4,2.4,12,92,0);
+  bx(lg,matLamp,12,2.6,6,22,90,0);
+  bx(lg,matFrame,8,10,8,0,4,0);
+}
+function flagpole(g,x,z){
+  cy(g,M.steel,1.8,150,x,75,z,'y');
+  sph(g,matYellow,3.2,x,151,z);
+  /* 飘扬的红旗（略带波浪的平面） */
+  const fg=new THREE.Mesh(new THREE.PlaneGeometry(34,22,6,1),matFlag);
+  const pos=fg.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){ const px=pos.getX(i); pos.setZ(i,Math.sin((px+17)*0.22)*3); }
+  fg.geometry.computeVertexNormals();
+  fg.position.set(x+17,138,z); fg.castShadow=false; g.add(fg);
 }
 function buildShell(){
   const root=new THREE.Group(); root.name='shell';
@@ -2280,11 +2649,39 @@ function buildShell(){
     const lw=new THREE.Mesh(G.sharp,matLawn); lw.scale.set(r[1]-r[0],3,r[3]-r[2]); lw.position.set((r[0]+r[1])/2,0.6,(r[2]+r[3])/2); lw.receiveShadow=true; root.add(lw);
   });
   [120,240,1010,1120].forEach(function(x){ tree(root,x,884,1); });
-  /* 停车位（东侧） */
+  [70,350,850,1150].forEach(function(x){ tree(root,x,1270,0.85); });
+  /* 行道树两侧补植 + 灌木带 */
+  [300,600,900].forEach(function(x){ bush(root,x,851,0.9); });
+  [[60,330,830,930],[870,1160,830,930]].forEach(function(r){
+    for(let x=r[0]+40;x<r[1]-20;x+=95) bush(root,x,(r[2]+r[3])/2,0.55);
+  });
+  /* 门前广场花坛（石材围边+灌木） */
+  [[170,90,300,190],[900,90,1030,190]].forEach(function(r){
+    shellBox(root,matPillar,r[0],r[1],r[2],r[3],0,10);
+    shellBox(root,matLawn,r[0]+6,r[1]-6,r[2]+6,r[3]-6,10,12);
+    bush(root,(r[0]+r[1])/2,(r[2]+r[3])/2,0.9);
+  });
+  /* 道路标线：斑马线 + 车道虚线 + 停车位（东侧） */
+  for(let z=0;z<6;z++) bx(root,matLine,14,0.9,54,550+z*22,0.9,1450);
+  for(let x=120;x<1140;x+=120) bx(root,matLine,60,0.9,3,x,0.9,1580);
   for(let i=0;i<4;i++){
     const x=880+i*62;
-    bx(root,matWalk,3,1,96,x,1.1,1010);
+    bx(root,matLine,2,1,96,x-29,1.1,1010); bx(root,matLine,2,1,96,x+29,1.1,1010);
+    bx(root,matLine,58,1,2,x,1.1,1058);
   }
+  /* 场地车辆：救护车 + 社会车辆 */
+  ambulance(root,600,1380,0);
+  car(root,911,1010,0,matCarA); car(root,973,1010,0,matCarB);
+  car(root,1035,1010,0,matCarC); car(root,1097,1010,0,matCarA);
+  /* 路灯 + 旗杆 + 导诊立牌 */
+  [[90,1420,0],[1110,1420,Math.PI],[90,960,0],[1110,960,Math.PI]].forEach(a=>streetLamp(root,a[0],a[1],a[2]));
+  flagpole(root,300,830);
+  /* 院区围墙（南面留大门）+ 门柱 + 门卫室 */
+  shellBox(root,matPillar,40,56,1660,1672,0,52); shellBox(root,matPillar,1144,1160,1660,1672,0,52);
+  shellBox(root,matBand,56,1144,1664,1668,0,44);
+  for(let x=76;x<1130;x+=36) bx(root,matMullion,2.2,44,2.2,x,22,1666);
+  shellBox(root,matPillar,470,486,1640,1680,0,74); shellBox(root,matPillar,714,730,1640,1680,0,74);
+  shellBox(root,matFacade,486,560,1630,1680,0,64); shellBox(root,matWinG,492,554,1628,1630,20,50);
   /* 主楼三层 */
   for(let i=0;i<3;i++){
     const gg=new THREE.Group(); root.add(gg);
@@ -2293,6 +2690,13 @@ function buildShell(){
     const core=shellBox(gg,cm,BS.x0,BS.x1,BS.z0,BS.z1,y0,y1);
     core.userData={kind:'shell',fi:i}; shellCores.push(core);
     shellBox(gg,matBand,BS.x0-3,BS.x1+3,BS.z0-3,BS.z1+3,y1-9,y1+1).userData={kind:'shell',fi:i};
+    /* 层间细装饰线 + 竖向壁柱 */
+    shellBox(gg,matPillar,BS.x0-2,BS.x1+2,BS.z0-2,BS.z0+2,y0+14,y0+18);
+    shellBox(gg,matPillar,BS.x0-2,BS.x1+2,BS.z1-2,BS.z1+2,y0+14,y0+18);
+    for(let px=BS.x0+24;px<BS.x1;px+=114){
+      shellBox(gg,matPillar,px,px+9,BS.z1-1,BS.z1+3,y0+20,y1-9);
+      shellBox(gg,matPillar,px,px+9,BS.z0-3,BS.z0+1,y0+20,y1-9);
+    }
     if(i===0) shellBox(gg,matBase,BS.x0-5,BS.x1+5,BS.z0-5,BS.z1+5,0,34).userData={kind:'shell',fi:0};
     facadeWins(gg,i,'S'); facadeWins(gg,i,'N'); facadeWins(gg,i,'E'); facadeWins(gg,i,'W');
   }
@@ -2315,8 +2719,23 @@ function buildShell(){
   shellBox(root,M.gray,300,300+150,220,220+110,topY+8,topY+8+42);      /* 空调机组 */
   shellBox(root,M.dgray,300,450,220,330,topY+50,topY+50+26);
   shellBox(root,M.gray,720,860,470,560,topY+8,topY+8+36);
+  /* 空调机组百叶格栅 + 风机 */
+  for(let lx=310;lx<440;lx+=14) bx(root,matMullion,2,34,1.6,lx,topY+29,219.5);
+  for(let lx=310;lx<440;lx+=14) bx(root,matMullion,2,20,1.6,lx,topY+64,329.5);
+  cy(root,M.dark,10,3,390,topY+79,275,'y'); cy(root,M.dark,10,3,390,topY+79,275,'y');
+  /* 太阳能热水板（两组，朝南倾斜） */
+  [[520,660],[700,840]].forEach(function(r){
+    const sg=new THREE.Group(); sg.position.set((r[0]+r[1])/2,topY+24,150); sg.rotation.x=-0.42; root.add(sg);
+    bx(sg,matMullion,r[1]-r[0]+4,3,74,0,0,0);
+    bx(sg,matWinG,r[1]-r[0],1.5,70,0,2,0);
+    for(let k=0;k<5;k++) bx(sg,matMullion,2,2,70,-(r[1]-r[0])/2+k*(r[1]-r[0])/4,2.6,0);
+  });
   cy(root,M.steel,16,44,1000,topY+8+22,250,'y');                        /* 水箱 */
   shellBox(root,matBand,880,980,120,220,topY+8,topY+8+56);             /* 楼梯间出屋面 */
+  /* 女儿墙压顶 + 屋面避雷针 */
+  shellBox(root,matPillar,BS.x0-2,BS.x1+2,BS.z0-2,BS.z0+pw+2,topY+8+PH,topY+8+PH+3);
+  shellBox(root,matPillar,BS.x0-2,BS.x1+2,BS.z1-pw-2,BS.z1+2,topY+8+PH,topY+8+PH+3);
+  [[120,120],[1080,120],[120,700],[1080,700]].forEach(function(a){ cy(root,M.steel,1.2,46,a[0],topY+8+PH+23,a[1],'y'); });
   /* 门厅（南侧，两层高玻璃体） */
   const ex0=455, ex1=745, ez1=BS.z1+66;
   shellBox(root,matWinG,ex0,ex1,BS.z1-2,ez1,0,252).userData={kind:'shell',fi:0};
@@ -2329,6 +2748,10 @@ function buildShell(){
   bx(root,matFrame,3,92,5,(ex0+ex1)/2,46,ez1+2);
   shellBox(root,matWalk,ex0,ex1,ez1,ez1+24,0,7);                                             /* 门前平台 */
   shellBox(root,matWalk,ex0+6,ex1-6,ez1+24,ez1+34,0,4);                                      /* 台阶 */
+  /* 入口台阶扶手 + 雨棚灯带 + 门厅玻璃门横楣 */
+  for(const hx of [ex0+14,ex1-14]) bx(root,M.steel,2.5,2.5,30,hx,14,ez1+20);
+  bx(root,matLamp,ex1-ex0-60,2,3,(ex0+ex1)/2,150,ez1+100);
+  bx(root,matMullion,152,3,4,(ex0+ex1)/2,94,ez1+2.6);
   /* 无障碍坡道（门厅东侧，自入口平台向广场放坡） */
   const rz0=ez1+2, rz1=ez1+96, rcy=(rz0+rz1)/2, rlen=rz1-rz0, rang=Math.atan2(7,rlen);
   const rampG=new THREE.Group(); root.add(rampG);
@@ -2445,7 +2868,7 @@ function applyMode(){
     document.getElementById('btnBack').style.display='none';
     document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
     document.getElementById('crumb').innerHTML='医疗装备全生命周期运维 · <b>M市M区社区卫生服务中心（建筑外观）</b>';
-    document.getElementById('hint').textContent='提示：点击建筑任一楼层进入该层平面详图，也可用上方 F1/F2/F3 直接切换 · 拖动旋转 · 滚轮缩放';
+    document.getElementById('hint').textContent='提示：点击建筑任一楼层进入该层平面详图 · 360°拖动任意角度观察 · 右侧可切预设视角/自动环绕 · 滚轮缩放';
   }else{
     floorGroups.forEach((g,i)=>{ g.visible=(i===curFloor); g.position.y=0; });
     shell.visible=false;
@@ -2470,6 +2893,47 @@ function setBuildingView(){
 }
 document.querySelectorAll('.ftab').forEach(t=>t.addEventListener('click',()=>{curFloor=+t.dataset.fl;setFloorView();}));
 document.getElementById('btnBack').addEventListener('click',()=>{setBuildingView();});
+
+/* ============ 360° 多角度预设视角 + 自动环绕 ============ */
+const VPRESET={
+  iso:  {az:45,  el:26},
+  front:{az:0,   el:14},
+  back: {az:180, el:14},
+  left: {az:270, el:14},
+  right:{az:90,  el:14},
+  top:  {az:0,   el:88},
+  low:  {az:40,  el:-4}
+};
+function camFromSphere(azDeg,elDeg,dist,t){
+  const az=azDeg*Math.PI/180, el=elDeg*Math.PI/180;
+  const r=dist*Math.cos(el);
+  return [t[0]+r*Math.sin(az), t[1]+dist*Math.sin(el), t[2]+r*Math.cos(az)];
+}
+function presetView(v){
+  const P=VPRESET[v]; if(!P)return;
+  if(controls.autoRotate){ controls.autoRotate=false; btnOrbit.classList.remove('on'); }
+  const isB=(mode==='building');
+  const t=isB?[600,170,430]:[600,8,430];
+  let el=P.el, dist=isB?1520:1420;
+  if(!isB){
+    if(v==='top')el=89;
+    else if(v==='low')el=18;
+    else el=Math.max(el,38);
+    dist=1400;
+  }else{
+    if(v==='top')dist=1650;
+    if(v==='low')dist=1320;
+  }
+  flyTo(camFromSphere(P.az,el,dist,t),t,850);
+  document.querySelectorAll('#viewbar .vb.on').forEach(b=>b.classList.remove('on'));
+  const btn=document.querySelector('#viewbar .vb[data-v="'+v+'"]'); if(btn)btn.classList.add('on');
+}
+document.querySelectorAll('#viewbar .vb[data-v]').forEach(b=>b.addEventListener('click',()=>presetView(b.dataset.v)));
+const btnOrbit=document.getElementById('btnOrbit');
+btnOrbit.addEventListener('click',()=>{
+  controls.autoRotate=!controls.autoRotate;
+  btnOrbit.classList.toggle('on',controls.autoRotate);
+});
 
 /* ================= 渲染循环 ================= */
 function updateSize(){
