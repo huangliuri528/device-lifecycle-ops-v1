@@ -1750,6 +1750,30 @@ const M = {
   whiteP: new THREE.MeshPhysicalMaterial({color:0xf5f7f9, roughness:0.45, metalness:0.02, clearcoat:0.45, clearcoatRoughness:0.3}),
   blob:   null
 };
+/* 通用医疗监护/影像屏幕 UI 贴图：让所有设备屏幕显示真实界面而非纯色块 */
+(function(){
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=160; const c=cv.getContext('2d');
+  c.fillStyle='#0a1b2c'; c.fillRect(0,0,256,160);
+  c.fillStyle='#12436b'; c.fillRect(0,0,256,20);
+  c.fillStyle='#8fd4ff'; c.font='700 11px "Microsoft YaHei",sans-serif'; c.fillText('MED · 设备监护',8,14);
+  c.fillStyle='#5ad0ff'; c.fillRect(210,6,38,8);
+  /* 网格 */
+  c.strokeStyle='rgba(70,160,220,0.16)'; c.lineWidth=1;
+  for(let x=0;x<256;x+=16){ c.beginPath();c.moveTo(x,20);c.lineTo(x,160);c.stroke(); }
+  for(let y=20;y<160;y+=16){ c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke(); }
+  /* 波形曲线（心电/信号） */
+  c.strokeStyle='#4fe0b0'; c.lineWidth=2; c.beginPath();
+  for(let x=0;x<256;x++){ const p=x%48; const y=p<8?90:p<14?62:p<18?112:p<24?90:90; if(x===0)c.moveTo(x,y); else c.lineTo(x,y); }
+  c.stroke();
+  c.strokeStyle='#68c6ff'; c.lineWidth=1.5; c.beginPath();
+  for(let x=0;x<256;x++){ const y=132+Math.sin(x*0.09)*10+Math.sin(x*0.03)*6; if(x===0)c.moveTo(x,y); else c.lineTo(x,y); }
+  c.stroke();
+  /* 右侧数据条 */
+  for(let i=0;i<4;i++){ c.fillStyle='#2e6fa3'; c.fillRect(196,30+i*26,52,5); c.fillStyle='#5ad0ff'; c.fillRect(196,30+i*26,24+((i*17)%26),5); }
+  c.fillStyle='#bfe8ff'; c.font='600 10px monospace'; c.fillText('120  36.8  98%',10,152);
+  const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
+  M.screen.map=tex; M.screen.emissiveMap=tex; M.screen.emissive.setHex(0xffffff); M.screen.emissiveIntensity=0.85; M.screen.needsUpdate=true;
+})();
 const G = {
   box: new THREE.RoundedBoxGeometry(1,1,1,2,0.05),
   sharp: new THREE.BoxGeometry(1,1,1),
@@ -1765,7 +1789,7 @@ function cone(p,mat,r,h,x,y,z){ const m=new THREE.Mesh(G.cone,mat); m.scale.set(
 function sph(p,mat,r,x,y,z){ const m=new THREE.Mesh(G.sph,mat); m.scale.set(r,r,r); m.position.set(x,y,z); m.castShadow=true; p.add(m); return m; }
 function tor(p,mat,r,tr,x,y,z){ const m=new THREE.Mesh(new THREE.TorusGeometry(r,tr,10,44),mat); m.position.set(x,y,z); m.castShadow=true; p.add(m); return m; }
 function wheels(p,x,z,mat){ [[-x,-z],[x,-z],[-x,z],[x,z]].forEach(a=>cy(p,mat||M.black,2.2,3,a[0],4,a[1])); }
-function screenMon(p,x,y,z,w,h,ry,rx){ const g=new THREE.Group(); g.position.set(x,y,z); if(ry)g.rotation.y=ry; if(rx)g.rotation.x=rx; p.add(g); bx(g,M.black,w+2,h+2,1.6,0,0,0); bx(g,M.screen,w,h,0.8,0,0,1.1); return g; }
+function screenMon(p,x,y,z,w,h,ry,rx){ const g=new THREE.Group(); g.position.set(x,y,z); if(ry)g.rotation.y=ry; if(rx)g.rotation.x=rx; p.add(g); bx(g,M.black,w+2.4,h+2.4,1.6,0,0,0); bx(g,M.screen,w,h,0.8,0,0,1.1); bx(g,M.glass,w*0.14,h*0.86,0.25,-w*0.3,0,1.55); return g; }
 
 /* ================= 设备真实比例模型库 ================= */
 const MODELS = {
@@ -1871,29 +1895,36 @@ const MODELS = {
     bx(g,M.white,12,10,8,26,8,0);
     bx(g,M.screen,6,4,0.8,26,8,4.2);
   },
-  desk(g){ // 桌+显示器+椅子
+  desk(g){ // 桌+显示器+键鼠+办公椅
     bx(g,M.woodD,60,4,30,0,26,0);
     bx(g,M.woodD,58,3,28,0,23.5,0);
     bx(g,M.woodD,3,22,3,-27,11,-12); bx(g,M.woodD,3,22,3,27,11,-12);
     bx(g,M.woodD,44,18,2,0,14,-13);
     bx(g,M.woodD,14,20,24,16,13,0);
-    cy(g,M.dark,1.2,7,0,31,-6,'y');
+    /* 显示器底座 + 立柱 + 屏幕 + 键鼠 */
+    bx(g,M.black,8,1,6,0,28.4,-6); cy(g,M.dark,1.2,6,0,31,-6,'y');
     screenMon(g,0,40,-6,22,14,0,-0.06);
+    bx(g,M.steel,16,0.8,5.4,0,28.5,4); bx(g,M.black,2.6,1,3.8,12,28.6,4);
+    /* 办公椅（座面+靠背+五星滚轮脚） */
     bx(g,M.blue,16,3,16,6,16,10);
-    bx(g,M.blue,16,16,2.5,6,26,18);
+    const back=bx(g,M.blue,16,16,2.5,6,26,18); back.rotation.x=0.1;
     cy(g,M.dark,1.2,10,6,9,10,'y');
+    for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; bx(g,M.black,7,1.2,1.4,6+Math.sin(a)*3.5,1,10+Math.cos(a)*3.5); }
   },
-  console(g){ // 影像操作台：双联屏
+  console(g){ // 影像操作台：双联屏 + 键鼠 + 办公椅
     bx(g,M.woodD,80,4,32,0,26,0);
     bx(g,M.woodD,78,3,30,0,23.5,0);
     bx(g,M.woodD,3,22,3,-37,11,-13); bx(g,M.woodD,3,22,3,37,11,-13);
     bx(g,M.woodD,60,18,2,0,14,-14);
-    cy(g,M.dark,1.2,7,-12,31,-6,'y'); cy(g,M.dark,1.2,7,12,31,-6,'y');
+    bx(g,M.black,8,1,6,-12,28.4,-6); bx(g,M.black,8,1,6,12,28.4,-6);
+    cy(g,M.dark,1.2,6,-12,31,-6,'y'); cy(g,M.dark,1.2,6,12,31,-6,'y');
     screenMon(g,-12,40,-6,22,14,0.18,-0.06);
     screenMon(g,12,40,-6,22,14,-0.18,-0.06);
+    bx(g,M.steel,18,0.8,5.4,0,28.5,4); bx(g,M.black,2.6,1,3.8,14,28.6,4);
     bx(g,M.blue,16,3,16,0,16,10);
-    bx(g,M.blue,16,16,2.5,0,26,18);
+    const back=bx(g,M.blue,16,16,2.5,0,26,18); back.rotation.x=0.1;
     cy(g,M.dark,1.2,10,0,9,10,'y');
+    for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; bx(g,M.black,7,1.2,1.4,Math.sin(a)*3.5,1,10+Math.cos(a)*3.5); }
   },
   counter(g){ // 服务台/登记台
     bx(g,M.white,90,26,26,0,13,0);
@@ -2397,12 +2428,34 @@ function officeChair(g,x,z,ry){
   for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; bx(cg,M.black,8,1.4,1.6,Math.sin(a)*4,1,Math.cos(a)*4); }
   bx(cg,matFurnD,12,2.4,12,0,9,0); bx(cg,matFurnD,11,14,2,0,17,-5);
 }
-/* 电脑显示器 + 键盘（放桌面） */
-function pcSet(g,x,z,y,ry){
-  const cg=new THREE.Group(); cg.position.set(x,y||22,z); cg.rotation.y=ry||0; g.add(cg);
-  bx(cg,M.black,12,9,1.4,0,6,0); bx(cg,M.screen,10.6,7.4,0.6,0,6,0.9);
-  bx(cg,M.dark,2,4,2,0,1.5,0); bx(cg,M.dark,7,1,1,0,0.5,0);
-  bx(cg,M.gray,9,0.8,3.6,0,0.6,6);
+/* 完整落地电脑工位：办公桌 + 显示器(底座/立柱/窄边框/亮屏) + 键鼠 + 主机 + 办公椅，全部从地板起算 */
+function pcWorkstation(g,x,z,ry){
+  const cg=new THREE.Group(); cg.position.set(x,6.4,z); cg.rotation.y=ry||0; g.add(cg);
+  /* 办公桌（桌面 + 桌腿 + 横梁） */
+  bx(cg,M.woodD,40,2.6,20,0,24,0);
+  for(const lx of [-18,18]) for(const lz of [-8,8]) bx(cg,M.dark,2,23,2,lx,11.5,lz);
+  bx(cg,M.dark,34,1.6,1.6,0,8,-8);
+  /* 显示器：底座 + 立柱 + 窄边框 + 发光医疗UI屏 + 玻璃反光 */
+  bx(cg,M.black,9,0.9,6,0,25.6,-4.5);
+  bx(cg,M.dark,2.2,7,2.2,0,29,-4.5);
+  bx(cg,M.black,22,14,1.4,0,37,-4.5);
+  bx(cg,M.screen,20.4,12.4,0.6,0,37,-3.7);
+  bx(cg,M.glass,3.2,11,0.3,-6.5,37,-3.2);
+  /* 键盘 + 鼠标 + 鼠标垫 */
+  bx(cg,M.dark,16,0.8,5.4,-1,25.6,4.5);
+  bx(cg,M.steel,15.2,0.5,4.6,-1,26.1,4.5);
+  bx(cg,M.gray,7,0.3,6,12,25.5,4.5);
+  bx(cg,M.black,2.6,1,3.8,12,26,4.5);
+  /* 主机箱（桌下，带电源指示灯） */
+  bx(cg,M.dark,9,17,15,-13,8.5,-2);
+  bx(cg,M.steel,7.6,1,0.6,-13,14,5.6);
+  bx(cg,matExit,1,1,0.6,-15.5,14,5.7);
+  /* 办公椅（桌前，带滚轮五星脚） */
+  cy(cg,M.dark,1.2,7,0,3.5,15,'y');
+  for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; bx(cg,M.black,7,1.2,1.4,Math.sin(a)*3.5,1,15+Math.cos(a)*3.5); }
+  bx(cg,matFurnD,12,2.4,12,0,8,15);
+  bx(cg,matFurnD,11,14,2,0,15.5,20);
+  cg.traverse(o=>{if(o.isMesh)o.castShadow=true;});
 }
 /* 医用柜 / 文件柜（带抽屉分缝与拉手） */
 function medCabinet(g,x,z,w,h,ry){
@@ -2540,13 +2593,13 @@ function buildFloor(fi,F){
           medCabinet(g,rx+16,ry+rh-18,16,28,0);
           break;
         default:
-          officeChair(g,rx+rw-22,ry+rh-22,0);
+          if(!(room.items||[]).some(it=>['desk','console','counter'].indexOf(it.t)>=0)) officeChair(g,rx+rw-22,ry+rh-22,0);
           break;
       }
-      /* 办公椅 + 电脑（阅片/控制/诊断类房间） */
-      if(/控制|阅片|报告|诊断|办公|工作站/.test(room.name)){
-        officeChair(g,rx+rw/2,ry+rh-26,0);
-        pcSet(g,rx+rw/2,ry+rh-32,24,0);
+      /* 办公电脑工位：仅当房间未自带操作台/电脑设备时补一套完整落地工位，避免悬空与重复叠加 */
+      const hasPC=(room.items||[]).some(it=>['desk','console','counter','labbench'].indexOf(it.t)>=0);
+      if(/控制|阅片|报告|诊断|办公|工作站/.test(room.name) && !hasPC){
+        pcWorkstation(g,rx+rw/2,ry+rh-30,0);
       }
     }catch(e){}
     const lab=labelSprite(room.name,'#dff0ff');
